@@ -107,7 +107,7 @@ app/
   summary/page.tsx    Visit summary screen
   layout.tsx          Phone frame + bottom navigation, shared by every screen
   globals.css         All styling
-  api/                Server routes (added in steps 2-4)
+  api/tag/route.ts    Server route: note -> Haiku -> tagged entry
 components/
   BottomNav.tsx       The three-tab navigation
   EntryCard.tsx       One timeline entry
@@ -115,6 +115,7 @@ lib/
   types.ts            The Entry shape (the "contract" every part agrees on)
   tags.ts             The fixed tag list (single source of truth)
   entries.ts          Loads the seed week and saves new entries to localStorage
+  cleanEntry.ts       Checks every field the AI returns; unknown tags become "other"
 data/
   seed-week.json      A fake week of ~12 entries (Nik can replace it)
 ```
@@ -123,8 +124,8 @@ data/
 
 | Step | What | Status |
 |---|---|---|
-| 1 | App setup, `.env.local`, three screens with the seed week | In progress (files written, packages not installed yet) |
-| 2 | Typed note → `/api/tag` → Haiku → new entry on the timeline | Not started |
+| 1 | App setup, `.env.local`, three screens with the seed week | Done |
+| 2 | Typed note → `/api/tag` → Haiku → new entry on the timeline | In progress |
 | 3 | "Prepare for visit" → `/api/summary` → Sonnet → summary page | Not started |
 | 4 | Voice: browser speech now, Deepgram via `/api/transcribe` once the key is in, plus the upload button | Not started |
 | 5 | Deploy to Vercel with keys set in Vercel's environment settings | Not started |

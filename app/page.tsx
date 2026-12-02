@@ -1,11 +1,38 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import EntryCard from "@/components/EntryCard";
+import { saveEntry } from "@/lib/entries";
+import type { Entry } from "@/lib/types";
 
-// Record screen. In step 1 the controls are laid out but not wired up yet:
-// typing is tagged in step 2, and recording and upload arrive in step 4.
+// Record screen. Typing works from step 2; recording and upload arrive in step 4.
 export default function RecordPage() {
   const [note, setNote] = useState("");
+  const [status, setStatus] = useState<"idle" | "tagging" | "error">("idle");
+  const [error, setError] = useState("");
+  const [lastEntry, setLastEntry] = useState<Entry | null>(null);
+
+  async function addToTimeline() {
+    setStatus("tagging");
+    setError("");
+    try {
+      const res = await fetch("/api/tag", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transcript: note }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
+      saveEntry(data);
+      setLastEntry(data);
+      setNote("");
+      setStatus("idle");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setStatus("error");
+    }
+  }
 
   return (
     <div className="stack">
@@ -30,14 +57,29 @@ export default function RecordPage() {
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
-      <button className="primary" disabled title="Tagging arrives in step 2">
-        Add to timeline
+      <button
+        className="primary"
+        disabled={!note.trim() || status === "tagging"}
+        onClick={addToTimeline}
+      >
+        {status === "tagging" ? "Tagging…" : "Add to timeline"}
       </button>
+      {status === "error" && <p className="error">{error}</p>}
 
       <section className="transcript">
         <h2>Transcript</h2>
-        <p className="muted">{note || "Your note will appear here."}</p>
+        <p className="muted">{note || lastEntry?.transcript || "Your note will appear here."}</p>
       </section>
+
+      {lastEntry && (
+        <section className="stack">
+          <h2>Added to the timeline</h2>
+          <EntryCard entry={lastEntry} />
+          <Link href="/timeline" className="text-link">
+            See this week →
+          </Link>
+        </section>
+      )}
     </div>
   );
 }

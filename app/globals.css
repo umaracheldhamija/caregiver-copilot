@@ -162,3 +162,7 @@ button:disabled, .upload-button.disabled { opacity: 0.5; cursor: not-allowed; }
   font-size: 14px;
 }
 .tab.active { color: var(--accent); font-weight: 600; }
+
+/* Messages and links */
+.error { color: var(--record); margin: 0; }
+.text-link { color: var(--accent); text-decoration: none; font-weight: 600; }

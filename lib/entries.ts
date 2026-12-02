@@ -17,7 +17,7 @@ function loadSaved(): Entry[] {
 // All entries, newest first.
 export function getAllEntries(): Entry[] {
   const all = [...(seed as unknown as Entry[]), ...loadSaved()];
-  return all.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  return all.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
 }
 
 // Used from step 2 onward, when a new note is tagged.

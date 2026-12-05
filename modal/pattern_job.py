@@ -239,11 +239,15 @@ def research(nights: list[dict], days: list[dict], meds: list[dict], notes: list
 #              and how much he normally varies (the standard deviation).
 # 3. Score:    for every day, how many "usual variations" away from his normal is each feature?
 #              That's a z-score. Combine the 7 into one drift score (root mean square).
-# 4. Explain:  when he's been over the line for days in a row, report the features that
+# 4. Keep learning: after the first TRAIN_DAYS, each ordinary day is added to what he's learned
+#              from, and his normal is re-learned from the last WINDOW of those days. Flagged
+#              days are NOT learned from, so a slow decline can't quietly become "his normal".
+# 5. Explain:  when he's been over the line for days in a row, report the features that
 #              moved most, from what to what. It flags change for the doctor; it doesn't diagnose.
 
-BASELINE_MODEL = "his-normal v0.1"
+BASELINE_MODEL = "his-normal v0.2 (keeps learning)"
 TRAIN_DAYS = 23
+WINDOW = 28  # his normal is re-learned from his last 28 ordinary days, so very old habits age out
 CAP = 4.0  # one wild number can count for at most 4, so it can't drown out the rest
 FEATURES = [
     # id, label, unit, which of Dad's choices it needs, the least he can vary, decimals
@@ -272,19 +276,25 @@ def join_words(words: list[str]) -> str:
 
 def baseline(history: list[dict], shares: dict, flag_at: float) -> dict:
     features = [f for f in FEATURES if shares.get(f[3])]
-    train = history[:TRAIN_DAYS]
 
-    # 2. Train: his usual, and how much he usually varies.
-    normal = {}
-    for fid, *_rest in features:
-        xs = [day[fid] for day in train]
-        mu = sum(xs) / len(xs)
-        sd = math.sqrt(sum((x - mu) ** 2 for x in xs) / len(xs))
-        normal[fid] = (mu, max(sd, _rest[3]))
+    # 2. Train: his usual, and how much he usually varies, from the days he's learned from.
+    def learn(days_seen: list[dict]) -> dict:
+        normal = {}
+        for fid, *_rest in features:
+            xs = [day[fid] for day in days_seen]
+            mu = sum(xs) / len(xs)
+            sd = math.sqrt(sum((x - mu) ** 2 for x in xs) / len(xs))
+            normal[fid] = (mu, max(sd, _rest[3]))
+        return normal
 
-    # 3. Score every day.
+    learned = history[:TRAIN_DAYS]  # the first TRAIN_DAYS are trusted as his normal
+    normal = learn(learned)
+
+    # 3. Score every day, in order. 4. After the first TRAIN_DAYS, learn from each ordinary day.
     days = []
     for i, day in enumerate(history):
+        if i >= TRAIN_DAYS:
+            normal = learn(learned[-WINDOW:])  # his normal as of yesterday
         zs = {}
         for fid, *_ in features:
             mu, sd = normal[fid]
@@ -298,6 +308,8 @@ def baseline(history: list[dict], shares: dict, flag_at: float) -> dict:
             "training": i < TRAIN_DAYS,
             "z": zs,
         })
+        if i >= TRAIN_DAYS and score < flag_at:
+            learned.append(day)  # an ordinary day: learn from it. A flagged day is left out.
 
     # How many days in a row, up to today, he's been over the line.
     streak = 0
@@ -306,7 +318,9 @@ def baseline(history: list[dict], shares: dict, flag_at: float) -> dict:
             break
         streak += 1
 
-    # 4. Explain: the features that moved most over the streak.
+    # 5. Explain: the features that moved most over the streak, against his normal from before it.
+    # (Flagged days aren't learned from, so his normal hasn't moved during the streak.)
+    normal = learn(learned[-WINDOW:])
     drivers = []
     if streak:
         window = history[-streak:]
@@ -336,10 +350,10 @@ def baseline(history: list[dict], shares: dict, flag_at: float) -> dict:
 
     for day in days:
         del day["z"]
-    first, last = history[0]["date"], history[min(TRAIN_DAYS, len(history)) - 1]["date"]
+    basis = learned[-WINDOW:]
     return {
         "model": BASELINE_MODEL,
-        "trainedOn": f"{short_date(first)} – {short_date(last)} ({TRAIN_DAYS} days)",
+        "trainedOn": f"{short_date(basis[0]['date'])} – {short_date(basis[-1]['date'])} ({len(basis)} ordinary days)",
         "flagAt": flag_at,
         "features": len(features),
         "days": days,

@@ -6,7 +6,10 @@
 //              and how much he normally varies (the standard deviation).
 // 3. Score:    for every day, how many "usual variations" away from his normal is each feature?
 //              That's a z-score. Combine them into one drift score (root mean square).
-// 4. Explain:  when he's been over the line for days in a row, report what moved most.
+// 4. Keep learning: after the first TRAIN_DAYS, each ordinary day is added to what he's learned
+//              from, and his normal is re-learned from the last WINDOW of those days. Flagged
+//              days are NOT learned from, so a slow decline can't quietly become "his normal".
+// 5. Explain:  when he's been over the line for days in a row, report what moved most.
 // It flags change for the doctor to evaluate. It doesn't diagnose.
 
 import type { Shares } from "@/lib/store";
@@ -45,8 +48,9 @@ export type BaselineResult = {
   engine?: "modal" | "in-app";
 };
 
-const MODEL = "his-normal v0.1";
+const MODEL = "his-normal v0.2 (keeps learning)";
 const TRAIN_DAYS = 23;
+const WINDOW = 28; // his normal is re-learned from his last 28 ordinary days, so very old habits age out
 const CAP = 4; // one wild number can count for at most 4, so it can't drown out the rest
 const FEATURES: [FeatureId, string, string, keyof Shares, number, number][] = [
   // id, label, unit, which of Dad's choices it needs, the least he can vary, decimals
@@ -72,25 +76,31 @@ const joinWords = (w: string[]) => (w.length === 1 ? w[0] : `${w.slice(0, -1).jo
 
 export function baseline(history: HistoryDay[], shares: Shares, flagAt: number): BaselineResult {
   const features = FEATURES.filter((f) => shares[f[3]]);
-  const train = history.slice(0, TRAIN_DAYS);
 
-  // 2. Train: his usual, and how much he usually varies.
-  const normal = new Map<FeatureId, [number, number]>();
-  for (const [id, , , , floor] of features) {
-    const xs = train.map((d) => d[id]);
-    const mu = xs.reduce((a, b) => a + b, 0) / xs.length;
-    const sd = Math.sqrt(xs.reduce((a, x) => a + (x - mu) ** 2, 0) / xs.length);
-    normal.set(id, [mu, Math.max(sd, floor)]);
-  }
+  // 2. Train: his usual, and how much he usually varies, from the days he's learned from.
+  const learn = (seen: HistoryDay[]) => {
+    const normal = new Map<FeatureId, [number, number]>();
+    for (const [id, , , , floor] of features) {
+      const xs = seen.map((d) => d[id]);
+      const mu = xs.reduce((a, b) => a + b, 0) / xs.length;
+      const sd = Math.sqrt(xs.reduce((a, x) => a + (x - mu) ** 2, 0) / xs.length);
+      normal.set(id, [mu, Math.max(sd, floor)]);
+    }
+    return normal;
+  };
+  const learned = history.slice(0, TRAIN_DAYS); // the first TRAIN_DAYS are trusted as his normal
+  let normal = learn(learned);
 
-  // 3. Score every day.
+  // 3. Score every day, in order. 4. After the first TRAIN_DAYS, learn from each ordinary day.
   const scored = history.map((day, i) => {
+    if (i >= TRAIN_DAYS) normal = learn(learned.slice(-WINDOW)); // his normal as of yesterday
     const zs = features.map(([id]) => {
       const [mu, sd] = normal.get(id)!;
       return (day[id] - mu) / sd;
     });
     const capped = zs.map((z) => Math.max(-CAP, Math.min(CAP, z)));
     const score = capped.length ? Math.sqrt(capped.reduce((a, z) => a + z * z, 0) / capped.length) : 0;
+    if (i >= TRAIN_DAYS && score < flagAt) learned.push(day); // an ordinary day: learn from it. A flagged day is left out.
     return { date: day.date, score: Math.floor(score * 100 + 0.5) / 100, flagged: score >= flagAt, training: i < TRAIN_DAYS, zs };
   });
 
@@ -98,7 +108,9 @@ export function baseline(history: HistoryDay[], shares: Shares, flagAt: number):
   let streak = 0;
   for (let i = scored.length - 1; i >= 0 && scored[i].flagged && !scored[i].training; i--) streak++;
 
-  // 4. Explain: the features that moved most over the streak.
+  // 5. Explain: the features that moved most over the streak, against his normal from before it.
+  // (Flagged days aren't learned from, so his normal hasn't moved during the streak.)
+  normal = learn(learned.slice(-WINDOW));
   let drivers: Driver[] = [];
   if (streak) {
     const window = history.slice(-streak);
@@ -130,10 +142,10 @@ export function baseline(history: HistoryDay[], shares: Shares, flagAt: number):
     detail = `${moved} Worth raising with the doctor.`;
   }
 
-  const last = history[Math.min(TRAIN_DAYS, history.length) - 1];
+  const basis = learned.slice(-WINDOW);
   return {
     model: MODEL,
-    trainedOn: `${shortDate(history[0].date)} – ${shortDate(last.date)} (${TRAIN_DAYS} days)`,
+    trainedOn: `${shortDate(basis[0].date)} – ${shortDate(basis[basis.length - 1].date)} (${basis.length} ordinary days)`,
     flagAt,
     features: features.length,
     days: scored.map(({ zs: _zs, ...d }) => d),

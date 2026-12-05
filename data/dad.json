@@ -361,7 +361,8 @@
       "Withings mat",
       "Aqara door",
       "Apple Health meds"
-    ]
+    ],
+    "id": "pattern-week"
   },
   "month": {
     "from": "2026-11-06",
@@ -389,7 +390,14 @@
     "missedDoseDates": [
       "2026-12-03",
       "2026-12-05"
-    ]
+    ],
+    "text": "Dad left the house at night 4 times in the last 30 days. In the 30 days before that, it was once.",
+    "sources": [
+      "Aqara door",
+      "Withings mat",
+      "Apple Health meds"
+    ],
+    "id": "pattern-month"
   },
   "notes": [
     {

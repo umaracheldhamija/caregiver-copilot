@@ -8,7 +8,7 @@ export async function callModal<T>(path: "/pattern" | "/research", body: unknown
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(8000), // a cold start can take a few seconds
+      signal: AbortSignal.timeout(15000), // a cold start can take ~8 s; one container is kept warm
       cache: "no-store",
     });
     if (res.ok) return (await res.json()) as T;

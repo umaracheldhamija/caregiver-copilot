@@ -233,7 +233,7 @@ def research(nights: list[dict], days: list[dict], meds: list[dict], notes: list
 
 # ---------- the web app Modal serves ----------
 
-@app.function(image=image)
+@app.function(image=image, min_containers=1)  # keep one warm so the demo never waits on a cold start
 @modal.asgi_app()
 def web():
     from fastapi import FastAPI, HTTPException

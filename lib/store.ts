@@ -30,6 +30,7 @@ export type AppState = {
   shares: Shares;
   consent: Consent | null; // research use of Dad's data
   research: ResearchResult | null; // the last research-preview result
+  quiz: { date: string; correct: boolean } | null; // Dad's answer to today's question
 };
 
 const KEY = "caregiver-copilot:v6";
@@ -52,6 +53,7 @@ const EMPTY: AppState = {
   shares: NO_SHARES,
   consent: null,
   research: null,
+  quiz: null,
 };
 
 let state: AppState = EMPTY;

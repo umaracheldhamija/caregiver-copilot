@@ -14,7 +14,7 @@ const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 
 export const metadata: Metadata = {
   title: "Mandos",
-  description: "All of Dad’s care data in one place, read by an AI that learns his normal.",
+  description: "All of your loved one’s care data in one place, read by an AI that learns their normal.",
 };
 
 export const viewport: Viewport = {

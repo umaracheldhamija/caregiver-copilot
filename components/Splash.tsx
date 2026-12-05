@@ -25,7 +25,7 @@ export default function Splash() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo-mark.svg" alt="" width={96} height={96} />
       <span className="splash-name">Mandos</span>
-      <span className="splash-line">Learns his normal. Spots the change.</span>
+      <span className="splash-line">Learns your loved one’s normal. Spots the change.</span>
     </div>
   );
 }

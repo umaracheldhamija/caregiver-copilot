@@ -48,7 +48,7 @@ export default function Onboarding() {
             <img src="/logo-mark.svg" alt="" width={36} height={36} />
             <span>Mandos</span>
           </p>
-          <h1 className="display">All of {dad.person.callName}&apos;s care data in one place, read by an AI that learns his normal.</h1>
+          <h1 className="display">All of your loved one&apos;s care data in one place, read by an AI that learns their normal.</h1>
           <p className="onboard-note">Who&apos;s setting this up?</p>
           <button className="role-card" onClick={() => { setPath("caregiver"); setStep("devices"); }}>
             <strong>I&apos;m caring for someone</strong>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { dad } from "@/lib/dad";
 import { DEMO_DEVICES, DEVICE_GROUPS, EHR_EXAMPLES, HOSPITALS } from "@/lib/catalog";
 import { demoSetup, update, useAppState, type Shares } from "@/lib/store";
@@ -20,15 +20,12 @@ export const NEVER = ["Cameras or microphones in his home", "A minute-by-minute 
 type Step = "role" | "person" | "circle" | "devices" | "allDevices" | "ehr" | "ehrExamples" | "dad" | "consent" | "data";
 const CAREGIVER_STEPS: Step[] = ["devices", "circle", "dad", "data"];
 
-const noop = () => () => {};
-
 export default function Onboarding() {
   const { setupAt } = useAppState();
-  const mounted = useSyncExternalStore(noop, () => true, () => false); // the saved state only exists in the browser
   const [step, setStep] = useState<Step>("role");
   const [path, setPath] = useState<"caregiver" | "patient">("caregiver");
 
-  if (!mounted || setupAt) return null;
+  if (setupAt) return null;
 
   const finish = (role: "caregiver" | "patient") =>
     update((s) => ({ ...s, setupAt: new Date().toISOString(), role, view: role }));

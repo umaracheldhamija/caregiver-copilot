@@ -1,18 +1,15 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
 import { update, useAppState } from "@/lib/store";
 
 // Switch between Maria (caregiver) and Dad (patient), from any screen.
-const noop = () => () => {};
 
 export default function UserSwitch() {
   const { view, setupAt } = useAppState();
-  const mounted = useSyncExternalStore(noop, () => true, () => false);
   const router = useRouter();
   const pathname = usePathname();
-  if (mounted && !setupAt) return null; // onboarding is showing
+  if (!setupAt) return null; // onboarding is showing
 
   const go = (next: "caregiver" | "patient") => {
     update((s) => ({ ...s, view: next }));

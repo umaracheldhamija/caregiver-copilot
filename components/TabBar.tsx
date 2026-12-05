@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type CSSProperties } from "react";
-import { resetDemo } from "@/lib/store";
+import { resetDemo, startSetup } from "@/lib/store";
 
 // Four tabs: what needs me, what's changing, the family, what the doctor should know.
 const TABS = [
@@ -16,10 +16,12 @@ const TABS = [
 export default function TabBar() {
   const pathname = usePathname();
 
-  // Rehearsal helper: open localhost:3000/?reset to start the demo from a clean slate.
+  // Rehearsal helpers: /?reset starts again at onboarding; /?demo skips straight to the set-up dashboard.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("reset")) {
-      resetDemo();
+    const q = new URLSearchParams(window.location.search);
+    if (q.has("reset") || q.has("demo")) {
+      if (q.has("demo")) resetDemo();
+      else startSetup();
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, []);

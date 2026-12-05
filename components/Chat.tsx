@@ -27,6 +27,7 @@ export default function Chat() {
 
   const msgs: Msg[] = [
     ...[...dad.notes].reverse().map((n, i) => ({ key: `n${i}`, day: n.date, by: n.by, text: n.text })),
+    { key: "l1", day: "2026-12-03", by: "Lena", text: "Saw Robert out walking on 72nd St around 6 this morning. He seemed fine, just letting you know.", time: "7:40 AM" },
     { key: "m1", day: "2026-12-04", by: "Maria", text: "Thanks Priya. I’ll call his office tomorrow.", time: "6:10 PM" },
     ...(shares.door
       ? [{ key: "a1", day: today, by: "Copilot", app: true, time: "2:30 AM", text: `Last night Dad left the house at ${clock(out)} and was back inside by ${clock(back)}.` }]
@@ -38,6 +39,7 @@ export default function Chat() {
         }]
       : []),
     { key: "s1", day: today, by: "Sam", text: "Saw the alert. Want me to go over after work?", time: "8:12 AM" },
+    { key: "g1", day: today, by: "Grace", text: "I’m with him 10 to 2 today. I’ll post here after lunch and his noon dose.", time: "8:30 AM" },
     ...(checkedInAt ? [{ key: "a3", day: today, by: "Copilot", app: true, time: checkedInAt, text: `Maria checked in on Dad at ${checkedInAt}.` }] : []),
     ...notes
       .filter((n) => n.by === "Robert" && n.date === today)
@@ -54,6 +56,8 @@ export default function Chat() {
     },
     ...chat.map((m) => ({ key: m.id, day: today, by: m.by, text: m.text, time: m.at })),
   ];
+
+  msgs.sort((a, b) => a.day.localeCompare(b.day)); // by day; the order within a day is kept
 
   useEffect(() => {
     const scroller = end.current?.closest(".scroll");

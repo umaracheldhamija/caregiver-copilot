@@ -34,8 +34,17 @@ export type AppState = {
   chat: { id: string; by: string; text: string; at: string }[]; // family messages sent in this demo
 };
 
-const KEY = "caregiver-copilot:v6";
+const KEY = "caregiver-copilot:v7"; // bumped so every browser starts on onboarding again
 export const MARIA: Caregiver = { name: "Maria", role: "Daughter", contact: "", isProxy: true };
+// Dad's whole care circle in the demo: his children, his home aide and a neighbor.
+const DEMO_CIRCLE: Caregiver[] = [
+  MARIA,
+  { name: "Sam", role: "Son", contact: "" },
+  { name: "David", role: "Son", contact: "" },
+  { name: "Priya", role: "Daughter", contact: "" },
+  { name: "Grace", role: "Home aide", contact: "" },
+  { name: "Lena", role: "Neighbor", contact: "" },
+];
 const EMPTY: AppState = {
   setupAt: null,
   role: null,
@@ -67,7 +76,7 @@ function load() {
   loaded = true;
   try {
     const saved = window.localStorage.getItem(KEY);
-    state = saved ? { ...EMPTY, ...JSON.parse(saved) } : demoState();
+    state = saved ? { ...EMPTY, ...JSON.parse(saved) } : fresh(); // a first visit starts on onboarding
   } catch {
     // A broken saved value should never break the app; start fresh.
   }
@@ -86,14 +95,19 @@ export function getState(): AppState {
   return state;
 }
 
-/** Start over for the next demo run: Dad's family, already set up. */
+/** A first visit: onboarding, with Dad's care circle already filled in (like his profile). */
+function fresh(): AppState {
+  return { ...EMPTY, circle: DEMO_CIRCLE };
+}
+
+/** Skip onboarding: Dad's family, already set up. */
 export function resetDemo() {
   update(() => demoState());
 }
 
 /** Wipe everything and show onboarding from the first screen. */
 export function startSetup() {
-  update(() => EMPTY);
+  update(() => fresh());
 }
 
 /** Dad's family, already set up: the stage demo opens here. */
@@ -104,12 +118,7 @@ function demoState(): AppState {
     setupAt: now,
     role: "caregiver",
     view: "caregiver",
-    circle: [
-      MARIA,
-      { name: "Sam", role: "Son", contact: "" },
-      { name: "David", role: "Son", contact: "" },
-      { name: "Priya", role: "Daughter", contact: "" },
-    ],
+    circle: DEMO_CIRCLE,
     devices: ["apple-health", "withings-sleep", "aqara-door"],
     ehr: "lenox-hill",
     dadConsentAt: now,
@@ -127,10 +136,10 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-// One stable object, so the page the server sends already shows Dad's family set up.
+// One stable object, so the page the server sends already opens on onboarding.
 let server: AppState | null = null;
 function serverSnapshot(): AppState {
-  return (server ??= demoState());
+  return (server ??= fresh());
 }
 
 export function useAppState(): AppState {
@@ -140,7 +149,7 @@ export function useAppState(): AppState {
       load();
       return state;
     },
-    serverSnapshot, // on the server there is no saved state yet: render the set-up demo
+    serverSnapshot, // on the server there is no saved state yet: render onboarding
   );
 }
 

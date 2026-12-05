@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { CSSProperties } from "react";
+import { useEffect, type CSSProperties } from "react";
+import { resetDemo } from "@/lib/store";
 
 // Three tabs, one question each: what needs me, is this new, what should the doctor know.
 const TABS = [
@@ -13,6 +14,14 @@ const TABS = [
 
 export default function TabBar() {
   const pathname = usePathname();
+
+  // Rehearsal helper: open localhost:3000/?reset to start the demo from a clean slate.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("reset")) {
+      resetDemo();
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
   return (
     <nav className="tab-bar" aria-label="Main">
       {TABS.map((tab) => (

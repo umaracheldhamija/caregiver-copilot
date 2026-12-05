@@ -47,7 +47,7 @@ export default function Summary() {
     } catch {
       // The demo must never show an empty page: fall back to the built-in draft.
       update((x) => ({ ...x, summary: { ...dad.summaryDraft, source: "draft", inputs: inputsKey(s) } }));
-      setToast("Claude couldn't be reached, so this is the built-in draft");
+      setToast("Claude is offline. Showing the built-in draft.");
     }
     setWriting(false);
   }

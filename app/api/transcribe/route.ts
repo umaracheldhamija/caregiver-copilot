@@ -24,7 +24,9 @@ export async function POST(request: Request) {
   let lastError = "";
   for (const model of MODELS) {
     const form = new FormData();
-    form.append("file", audio, "note.webm");
+    // Chrome records webm, Safari and iPhones record mp4: name the file to match.
+    const ext = audio.type.includes("mp4") ? "m4a" : audio.type.includes("ogg") ? "ogg" : "webm";
+    form.append("file", audio, `note.${ext}`);
     form.append("model_id", model);
     form.append("language_code", "en");
     form.append("tag_audio_events", "false");

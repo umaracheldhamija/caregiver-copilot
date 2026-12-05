@@ -9,10 +9,28 @@ export const DEVICE_GROUPS: DeviceGroup[] = [
     title: "Safety and wandering",
     devices: [
       { id: "aqara-door", name: "Aqara door sensor", what: "Front door opens at night", demo: true },
-      { id: "angelsense", name: "AngelSense GPS tracker", what: "Where he is, only if he opts in" },
       { id: "watch-falls", name: "Apple Watch fall detection", what: "Hard falls, through Apple Health" },
       { id: "alert-pendant", name: "Medical alert pendant", what: "A button to call for help" },
       { id: "stove-shutoff", name: "Smart stove shut-off", what: "Turns the stove off if left on" },
+    ],
+  },
+  {
+    title: "Location and getting lost",
+    devices: [
+      { id: "angelsense", name: "AngelSense GPS tracker", what: "Live location and safe-zone alerts, only if he opts in" },
+      { id: "find-my", name: "Apple Find My and AirTag", what: "Where his phone, keys or wallet are" },
+      { id: "jiobit", name: "Jiobit tracker", what: "Small GPS tag for a belt or bag" },
+      { id: "smartsole", name: "GPS SmartSole", what: "A GPS tracker inside his shoe" },
+      { id: "life360", name: "Life360", what: "Family location sharing on phones" },
+    ],
+  },
+  {
+    title: "Daytime, driving and money",
+    devices: [
+      { id: "bouncie", name: "Bouncie car tracker", what: "Wrong turns, long or unusual drives" },
+      { id: "eversafe", name: "EverSafe", what: "Unusual spending and missed bills" },
+      { id: "true-link", name: "True Link card", what: "Spending limits and alerts" },
+      { id: "calendar", name: "Calendar", what: "Missed appointments and double bookings" },
     ],
   },
   {

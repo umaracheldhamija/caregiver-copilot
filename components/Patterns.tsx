@@ -104,7 +104,7 @@ export default function Patterns() {
           <p className="research-lede">
             Dad isn&apos;t sharing sleep patterns right now. You&apos;ll still hear if he leaves home at night.
           </p>
-          <Link className="paper-link" href="/?shares">See what Dad shares</Link>
+          <Link className="paper-link" href="/privacy">See what Dad shares</Link>
         </article>
       ) : (
         <>

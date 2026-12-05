@@ -8,8 +8,11 @@ import { update } from "@/lib/store";
 // The saved note shows up on the doctor summary.
 type Phase = "idle" | "recording" | "transcribing" | "review";
 
-export default function NoteSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
-  const [phase, setPhase] = useState<Phase>("idle");
+type Props = { onClose: () => void; onSaved: () => void; by?: string; typing?: boolean };
+
+export default function NoteSheet({ onClose, onSaved, by = "Maria", typing = false }: Props) {
+  const [phase, setPhase] = useState<Phase>(typing ? "review" : "idle");
+  const isDad = by !== "Maria";
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
@@ -79,7 +82,7 @@ export default function NoteSheet({ onClose, onSaved }: { onClose: () => void; o
     update((s) => ({
       ...s,
       notes: [
-        { id: crypto.randomUUID(), date: dad.today, by: "Maria", text: note, fromVoice: !error },
+        { id: crypto.randomUUID(), date: dad.today, by, text: note, fromVoice: !error && !typing },
         ...s.notes,
       ],
     }));
@@ -91,9 +94,9 @@ export default function NoteSheet({ onClose, onSaved }: { onClose: () => void; o
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal aria-label="Add a note" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
-        <p className="eyebrow">Note for the care circle</p>
+        <p className="eyebrow">{isDad ? "A note for your family" : "Note for the care circle"}</p>
         <h2 className="sheet-title display">
-          {phase === "recording" ? "Listening…" : phase === "transcribing" ? "Writing it down…" : "What did you notice?"}
+          {phase === "recording" ? "Listening…" : phase === "transcribing" ? "Writing it down…" : isDad ? "What would you like to say?" : "What did you notice?"}
         </h2>
 
         {(phase === "idle" || phase === "recording" || phase === "transcribing") && (
@@ -126,11 +129,13 @@ export default function NoteSheet({ onClose, onSaved }: { onClose: () => void; o
               className="note-input"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Found him on the porch at 2:15. Calm, a little cold."
+              placeholder={isDad ? "I slept well. Going for a walk with Sam." : "Found him on the porch at 2:15. Calm, a little cold."}
               rows={4}
               autoFocus
             />
-            <p className="sheet-foot">Saved to Dad&apos;s summary for Dr. Okafor. Sam, David and Priya can read it.</p>
+            <p className="sheet-foot">
+              {isDad ? "Your family will see it, and it goes on the summary for Dr. Okafor." : "Saved to Dad's summary for Dr. Okafor. The care circle can read it."}
+            </p>
             <div className="sheet-actions">
               <button className="btn quiet" onClick={() => { setText(""); setError(null); setPhase("idle"); }}>
                 Record again

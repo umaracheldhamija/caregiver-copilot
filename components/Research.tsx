@@ -10,7 +10,7 @@ import { getState, update, useAppState } from "@/lib/store";
 // Not FDA cleared. Not a diagnosis.
 
 export default function Research() {
-  const { consent, research } = useAppState();
+  const { consent, research, trials } = useAppState();
   const [agreed, setAgreed] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -109,6 +109,7 @@ export default function Research() {
                   </ul>
                   <span className="factor-label">Try at home</span>
                   <p>{f.tryAtHome}</p>
+                  <TryIt factorId={f.id} title={f.tryAtHome} trial={trials.find((t) => t.factorId === f.id)} />
                   <span className="factor-label">Ask {dad.visit.doctor}</span>
                   <p>{f.askDoctor}</p>
                 </div>
@@ -126,5 +127,41 @@ export default function Research() {
         <button className="paper-link quiet" onClick={withdraw}>Withdraw consent</button>
       </div>
     </article>
+  );
+}
+
+/* "What works at home": the family tries one change for a week, and the devices measure
+   whether nights got better. With opt-in, anonymized results teach the model what helps. */
+function TryIt({ factorId, title, trial }: { factorId: string; title: string; trial?: { startedAt: string } }) {
+  const { improveModel } = useAppState();
+  if (!trial) {
+    return (
+      <button
+        className="try-it"
+        onClick={() =>
+          update((s) => ({ ...s, trials: [...s.trials, { factorId, title, startedAt: new Date().toISOString() }] }))
+        }
+      >
+        Try this for a week
+      </button>
+    );
+  }
+  const start = new Date(trial.startedAt);
+  const end = new Date(start.getTime() + 7 * 86_400_000);
+  const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return (
+    <div className="trial">
+      <strong>Trying since {fmt(start)}</strong>
+      <span>
+        On {fmt(end)} we&apos;ll compare his nights with the week before.
+        {improveModel ? " The anonymized result helps other families." : ""}
+      </span>
+      <button
+        className="paper-link quiet"
+        onClick={() => update((s) => ({ ...s, trials: s.trials.filter((t) => t.factorId !== factorId) }))}
+      >
+        Stop
+      </button>
+    </div>
   );
 }

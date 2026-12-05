@@ -10,8 +10,19 @@ export type Consent = { by: string; at: string }; // who agreed, and when (ISO t
 // What Dad said yes to. Everything starts off: nothing is shared until he opts in.
 export type Shares = { door: boolean; sleep: boolean; meds: boolean; location: boolean };
 export const NO_SHARES: Shares = { door: false, sleep: false, meds: false, location: false };
+export type Caregiver = { name: string; role: string; contact: string; isProxy?: boolean };
+export type Trial = { factorId: string; title: string; startedAt: string }; // a care change the family is trying
 export type AppState = {
-  setupAt: string | null; // when Dad and Maria finished setup (ISO time); null = show onboarding
+  setupAt: string | null; // when setup finished (ISO time); null = show onboarding
+  role: "caregiver" | "patient" | null; // who set up this phone
+  view: "caregiver" | "patient"; // whose home screen is showing (demo switch)
+  circle: Caregiver[]; // the people caring for Dad, Maria (the proxy) first
+  devices: string[]; // ids of connected devices, from lib/catalog.ts
+  ehr: string | null; // id of the connected hospital record, or null (opt-in)
+  dadConsentAt: string | null; // when Dad answered the sharing request himself
+  improveModel: boolean; // opt-in: anonymized data helps train the "what works at home" model
+  registries: boolean; // opt-in: share with research registries if his doctor enrolls him
+  trials: Trial[];
   checkedInAt: string | null; // e.g. "7:52 AM"
   notes: SavedNote[];
   forDoctor: string[]; // ids of insights Maria added to the doctor summary
@@ -21,9 +32,19 @@ export type AppState = {
   research: ResearchResult | null; // the last research-preview result
 };
 
-const KEY = "caregiver-copilot:v4";
+const KEY = "caregiver-copilot:v5";
+export const MARIA: Caregiver = { name: "Maria", role: "Daughter", contact: "", isProxy: true };
 const EMPTY: AppState = {
   setupAt: null,
+  role: null,
+  view: "caregiver",
+  circle: [MARIA],
+  devices: [],
+  ehr: null,
+  dadConsentAt: null,
+  improveModel: false,
+  registries: false,
+  trials: [],
   checkedInAt: null,
   notes: [],
   forDoctor: [],
@@ -64,6 +85,27 @@ export function getState(): AppState {
 /** Start over for the next demo run. */
 export function resetDemo() {
   update(() => EMPTY);
+}
+
+/** Skip onboarding with Dad's family already set up (for the stage demo). */
+export function demoSetup() {
+  const now = new Date().toISOString();
+  update((s) => ({
+    ...s,
+    setupAt: now,
+    role: "caregiver",
+    view: "caregiver",
+    circle: [
+      MARIA,
+      { name: "Sam", role: "Son", contact: "" },
+      { name: "David", role: "Son", contact: "" },
+      { name: "Priya", role: "Daughter", contact: "" },
+    ],
+    devices: ["apple-health", "withings-sleep", "aqara-door"],
+    ehr: "lenox-hill",
+    dadConsentAt: now,
+    shares: { door: true, sleep: true, meds: true, location: false },
+  }));
 }
 
 function subscribe(listener: () => void) {

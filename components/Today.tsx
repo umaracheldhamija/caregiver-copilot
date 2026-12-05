@@ -1,24 +1,26 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import NightDial from "@/components/NightDial";
 import NoteSheet from "@/components/NoteSheet";
-import SharesSheet from "@/components/SharesSheet";
+import PatientHome from "@/components/PatientHome";
 import { dad, dayLabel, type Night } from "@/lib/dad";
 import { clockNow, update, useAppState } from "@/lib/store";
 
 // Today answers one question: did anything happen last night that needs me?
 export default function Today() {
-  const { checkedInAt, shares } = useAppState();
+  const { view } = useAppState();
+  return view === "patient" ? <PatientHome /> : <CaregiverToday />;
+}
+
+function CaregiverToday() {
+  const { checkedInAt, shares, circle, devices } = useAppState();
+  const router = useRouter();
+  const openPrivacy = () => router.push("/privacy");
   const [showDetails, setShowDetails] = useState(false);
   const [showRoutine, setShowRoutine] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
-  const [sharesOpen, setSharesOpen] = useState(false);
-
-  // /?shares opens "What Dad shares" directly (used by the locked Patterns card).
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("shares")) setSharesOpen(true);
-  }, []);
   const [toast, setToast] = useState<string | null>(null);
 
   const lastNight = dad.nights[dad.nights.length - 1] as Night;
@@ -28,7 +30,8 @@ export default function Today() {
   );
   const facts = shares.location ? dad.lastNight.factsWithLocation : dad.lastNight.facts;
   const handled = checkedInAt !== null;
-  const others = dad.careCircle.filter((p) => !p.isMe);
+  const others = circle.slice(1).map((p) => p.name);
+  const othersText = others.length ? `${others.slice(0, -1).join(", ")}${others.length > 1 ? " and " : ""}${others[others.length - 1]}` : "";
 
   // A short confirmation that disappears on its own.
   useEffect(() => {
@@ -41,14 +44,10 @@ export default function Today() {
     <div className="today">
       <header className="today-header">
         <span className="eyebrow">{dayLabel(dad.today).long}</span>
-        <button
-          className="circle"
-          aria-label={`What Dad shares with ${dad.careCircle.map((p) => p.name).join(", ")}`}
-          onClick={() => setSharesOpen(true)}
-        >
-          {dad.careCircle.map((p) => (
-            <span key={p.initial} className={`avatar ${p.isMe ? "me" : ""}`} title={`${p.name} · ${p.role}`}>
-              {p.initial}
+        <button className="circle" aria-label="Privacy and data" onClick={openPrivacy}>
+          {circle.map((p, i) => (
+            <span key={p.name + i} className={`avatar ${i === 0 ? "me" : ""}`} title={`${p.name} · ${p.role}`}>
+              {p.name[0]}
             </span>
           ))}
         </button>
@@ -72,7 +71,7 @@ export default function Today() {
             <span className="research-lock" aria-hidden />
           </div>
           <p className="research-lede">Dad hasn&apos;t said yes to sharing when he leaves home at night.</p>
-          <button className="paper-link" onClick={() => setSharesOpen(true)}>See what Dad shares</button>
+          <button className="paper-link" onClick={openPrivacy}>See what Dad shares</button>
         </article>
       ) : (
       <article className={`night-card ${handled ? "is-handled" : ""}`}>
@@ -133,11 +132,15 @@ export default function Today() {
 
         <p className="seen-by">
           <span className="mini-circle" aria-hidden>
-            {others.map((p) => (
-              <span key={p.initial} className="avatar mini">{p.initial}</span>
+            {others.map((n) => (
+              <span key={n} className="avatar mini">{n[0]}</span>
             ))}
           </span>
-          {handled ? "Sam, David and Priya can see you checked in." : dad.lastNight.seenBy}
+          {!others.length
+            ? "Only you can see this. Add family in Privacy & data."
+            : handled
+              ? `${othersText} can see you checked in.`
+              : `${othersText} will see this.`}
         </p>
       </article>
       )}
@@ -147,7 +150,7 @@ export default function Today() {
           const hidden =
             (s.label === "Meds" && !shares.meds) || (s.label === "Sleep" && !shares.sleep) || (s.label === "Safety" && !shares.door);
           return hidden ? (
-            <button key={s.label} className="status-cell is-private" onClick={() => setSharesOpen(true)}>
+            <button key={s.label} className="status-cell is-private" onClick={openPrivacy}>
               <span className="status-label">{s.label}</span>
               <span className="status-value display">Private</span>
               <span className="status-sub">Dad&apos;s choice</span>
@@ -155,8 +158,10 @@ export default function Today() {
           ) : (
             <div key={s.label} className="status-cell">
               <span className="status-label">{s.label}</span>
-              <span className="status-value display">{s.value}</span>
-              <span className={`status-sub ${"warn" in s && s.warn ? "warn" : ""}`}>{s.sub}</span>
+              <span className="status-value display">{s.label === "Devices" ? `${devices.length} linked` : s.value}</span>
+              <span className={`status-sub ${"warn" in s && s.warn && devices.includes("apple-health") ? "warn" : ""}`}>
+                {s.label === "Devices" && !devices.includes("apple-health") ? "Add in Privacy" : s.sub}
+              </span>
             </div>
           );
         })}
@@ -190,9 +195,6 @@ export default function Today() {
 
       {noteOpen && (
         <NoteSheet onClose={() => setNoteOpen(false)} onSaved={() => setToast("Note saved to Dad's summary")} />
-      )}
-      {sharesOpen && (
-        <SharesSheet onClose={() => setSharesOpen(false)} onChanged={setToast} />
       )}
       {toast && (
         <div className="toast" role="status">

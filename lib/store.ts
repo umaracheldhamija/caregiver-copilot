@@ -63,7 +63,7 @@ function load() {
   loaded = true;
   try {
     const saved = window.localStorage.getItem(KEY);
-    if (saved) state = { ...EMPTY, ...JSON.parse(saved) };
+    state = saved ? { ...EMPTY, ...JSON.parse(saved) } : demoState();
   } catch {
     // A broken saved value should never break the app; start fresh.
   }
@@ -82,16 +82,21 @@ export function getState(): AppState {
   return state;
 }
 
-/** Start over for the next demo run. */
+/** Start over for the next demo run: Dad's family, already set up. */
 export function resetDemo() {
+  update(() => demoState());
+}
+
+/** Wipe everything and show onboarding from the first screen. */
+export function startSetup() {
   update(() => EMPTY);
 }
 
-/** Skip onboarding with Dad's family already set up (for the stage demo). */
-export function demoSetup() {
+/** Dad's family, already set up: the stage demo opens here. */
+function demoState(): AppState {
   const now = new Date().toISOString();
-  update((s) => ({
-    ...s,
+  return {
+    ...EMPTY,
     setupAt: now,
     role: "caregiver",
     view: "caregiver",
@@ -105,7 +110,12 @@ export function demoSetup() {
     ehr: "lenox-hill",
     dadConsentAt: now,
     shares: { door: true, sleep: true, meds: true, location: false },
-  }));
+  };
+}
+
+/** Skip onboarding with Dad's family already set up. */
+export function demoSetup() {
+  update((s) => ({ ...demoState(), notes: s.notes, forDoctor: s.forDoctor }));
 }
 
 function subscribe(listener: () => void) {

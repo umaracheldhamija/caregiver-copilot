@@ -170,8 +170,15 @@ button:disabled, .upload-button.disabled { opacity: 0.5; cursor: not-allowed; }
 .today { display: flex; flex-direction: column; padding-bottom: 8px; }
 .today-header { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; min-height: 34px; }
 
-.circle { all: unset; display: flex; cursor: pointer; border-radius: 999px; }
-.circle:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.circle { display: flex; }
+.gear {
+  all: unset; cursor: pointer;
+  width: 36px; height: 36px; display: grid; place-items: center;
+  border-radius: 50%; color: var(--ink-2); background: rgba(255, 255, 255, 0.7);
+}
+.gear:hover { color: var(--violet); }
+.gear:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 .avatar {
   width: 28px; height: 28px; margin-left: -8px;
   display: grid; place-items: center;

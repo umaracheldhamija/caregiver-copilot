@@ -6,7 +6,7 @@ import { useState } from "react";
 import { DadConsent, DataOptIns, DeviceRow, EhrControls, NEVER, SHARE_OPTIONS } from "@/components/Onboarding";
 import { dad } from "@/lib/dad";
 import { DEMO_DEVICES, DEVICE_GROUPS } from "@/lib/catalog";
-import { resetDemo, update, useAppState, type Shares } from "@/lib/store";
+import { startSetup, update, useAppState, type Shares } from "@/lib/store";
 
 // Every choice in one place: what Dad shares, who sees it, what's connected,
 // and the research and data opt-ins. Nothing here is on unless someone said yes.
@@ -24,9 +24,9 @@ export default function Privacy() {
   return (
     <div className="privacy">
       <header className="patterns-header">
-        <h1 className="display">Privacy &amp; data</h1>
+        <h1 className="display">Settings</h1>
       </header>
-      <p className="patterns-range">Nothing is on unless someone said yes.</p>
+      <p className="patterns-range">Privacy &amp; data. Nothing is on unless someone said yes.</p>
 
       <article className="research">
         <div className="insight-head">
@@ -129,7 +129,7 @@ export default function Privacy() {
         >
           View as {dad.person.callName}
         </button>
-        <button className="btn quiet" onClick={resetDemo}>Start setup again</button>
+        <button className="btn quiet" onClick={startSetup}>Start setup again</button>
       </div>
 
       {asking && (

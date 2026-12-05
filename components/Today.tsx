@@ -17,7 +17,7 @@ export default function Today() {
 function CaregiverToday() {
   const { checkedInAt, shares, circle, devices } = useAppState();
   const router = useRouter();
-  const openPrivacy = () => router.push("/privacy");
+  const openPrivacy = () => router.push("/settings");
   const [showDetails, setShowDetails] = useState(false);
   const [showRoutine, setShowRoutine] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -44,13 +44,21 @@ function CaregiverToday() {
     <div className="today">
       <header className="today-header">
         <span className="eyebrow">{dayLabel(dad.today).long}</span>
-        <button className="circle" aria-label="Privacy and data" onClick={openPrivacy}>
-          {circle.map((p, i) => (
-            <span key={p.name + i} className={`avatar ${i === 0 ? "me" : ""}`} title={`${p.name} · ${p.role}`}>
-              {p.name[0]}
-            </span>
-          ))}
-        </button>
+        <div className="header-right">
+          <span className="circle" aria-label={`Care circle: ${circle.map((p) => p.name).join(", ")}`}>
+            {circle.map((p, i) => (
+              <span key={p.name + i} className={`avatar ${i === 0 ? "me" : ""}`} title={`${p.name} · ${p.role}`}>
+                {p.name[0]}
+              </span>
+            ))}
+          </span>
+          <button className="gear" aria-label="Settings" onClick={openPrivacy}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+            </svg>
+          </button>
+        </div>
       </header>
 
       <section className="greeting">
@@ -137,7 +145,7 @@ function CaregiverToday() {
             ))}
           </span>
           {!others.length
-            ? "Only you can see this. Add family in Privacy & data."
+            ? "Only you can see this. Add family in Settings."
             : handled
               ? `${othersText} can see you checked in.`
               : `${othersText} will see this.`}
@@ -160,7 +168,7 @@ function CaregiverToday() {
               <span className="status-label">{s.label}</span>
               <span className="status-value display">{s.label === "Devices" ? `${devices.length} linked` : s.value}</span>
               <span className={`status-sub ${"warn" in s && s.warn && devices.includes("apple-health") ? "warn" : ""}`}>
-                {s.label === "Devices" && !devices.includes("apple-health") ? "Add in Privacy" : s.sub}
+                {s.label === "Devices" && !devices.includes("apple-health") ? "Add in Settings" : s.sub}
               </span>
             </div>
           );

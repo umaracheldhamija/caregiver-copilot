@@ -1,5 +1,5 @@
 import Privacy from "@/components/Privacy";
 
-export default function PrivacyPage() {
+export default function SettingsPage() {
   return <Privacy />;
 }

@@ -1,4 +1,5 @@
 import { dad, dayLabel } from "@/lib/dad";
+import type { Shares } from "@/lib/store";
 
 // Everything the doctor summary is built from, in one place, so the screen
 // and the shared text can never disagree about the numbers.
@@ -46,8 +47,8 @@ export const observations = [
 ];
 
 /** The observations Dad shares: sleep and medicines can each be private. */
-export const sharedObservations = (shares: { sleep: boolean; meds: boolean }) =>
-  observations.filter((o) => (o.id === "broken" ? shares.sleep : o.id === "doses" ? shares.meds : true));
+const NEEDS: Record<string, keyof Shares> = { exits: "door", broken: "sleep", doses: "meds" };
+export const sharedObservations = (shares: Shares) => observations.filter((o) => shares[NEEDS[o.id]]);
 
 /** The patterns Maria can flag on the Patterns screen. */
 export const flaggable: Record<string, string> = {
@@ -58,7 +59,7 @@ export const flaggable: Record<string, string> = {
 export const sourcesLine = "Apple Watch (Apple Health), Withings sleep mat, Aqara door sensor, medication log in Apple Health";
 
 /** The overview, assembled from the numbers above. No AI: every word traces back to a device. */
-export function overviewText(shares = { sleep: true, meds: true }): string {
+export function overviewText(shares: Shares): string {
   const { month, person } = dad;
   const first = person.fullName.split(" ")[0];
   const lastExit = month.exitDates[month.exitDates.length - 1];
@@ -72,7 +73,8 @@ export function overviewText(shares = { sleep: true, meds: true }): string {
   return [
     shares.sleep &&
       `Over the last ${monthDays.length} days, ${first} had ${month.brokenDates.length} broken nights, ${brokenRecent} of them in the last 2 weeks.`,
-    `The front door sensor recorded him leaving the house at night ${month.exitDates.length} times, up from ${prev} in the 30 days before; the latest was ${short(lastExit)} at ${clock(out)}, and he came back at ${clock(back)}.`,
+    shares.door &&
+      `The front door sensor recorded him leaving the house at night ${month.exitDates.length} times, up from ${prev} in the 30 days before; the latest was ${short(lastExit)} at ${clock(out)}, and he came back at ${clock(back)}.`,
     shares.meds &&
       `${missed.length} morning doses were not logged, on ${missed.map(short).join(" and ")}${missedAfterBroken ? ", both after broken nights" : ""}.`,
   ]

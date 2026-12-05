@@ -7,8 +7,11 @@ import type { ResearchResult } from "@/lib/research";
 // Kept in the browser's localStorage so it survives a reload and every tab sees it.
 export type SavedNote = { id: string; date: string; by: string; text: string; fromVoice: boolean };
 export type Consent = { by: string; at: string }; // who agreed, and when (ISO time)
-export type Shares = { sleep: boolean; meds: boolean }; // what Dad chose to share beyond safety alerts
+// What Dad said yes to. Everything starts off: nothing is shared until he opts in.
+export type Shares = { door: boolean; sleep: boolean; meds: boolean; location: boolean };
+export const NO_SHARES: Shares = { door: false, sleep: false, meds: false, location: false };
 export type AppState = {
+  setupAt: string | null; // when Dad and Maria finished setup (ISO time); null = show onboarding
   checkedInAt: string | null; // e.g. "7:52 AM"
   notes: SavedNote[];
   forDoctor: string[]; // ids of insights Maria added to the doctor summary
@@ -18,13 +21,14 @@ export type AppState = {
   research: ResearchResult | null; // the last research-preview result
 };
 
-const KEY = "caregiver-copilot:v3";
+const KEY = "caregiver-copilot:v4";
 const EMPTY: AppState = {
+  setupAt: null,
   checkedInAt: null,
   notes: [],
   forDoctor: [],
   questions: null,
-  shares: { sleep: true, meds: true },
+  shares: NO_SHARES,
   consent: null,
   research: null,
 };

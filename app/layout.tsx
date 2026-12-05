@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import Aurora from "@/components/Aurora";
+import Onboarding from "@/components/Onboarding";
 import TabBar from "@/components/TabBar";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </div>
           <TabBar />
+          <Onboarding />
         </div>
       </body>
     </html>

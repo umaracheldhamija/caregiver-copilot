@@ -22,6 +22,11 @@ export default function Today() {
   const [toast, setToast] = useState<string | null>(null);
 
   const lastNight = dad.nights[dad.nights.length - 1] as Night;
+  // Location wording only appears if Dad opted in to it.
+  const timeline = dad.lastNight.timeline.map((t) =>
+    shares.location && "withLocation" in t && t.withLocation ? { ...t, text: t.withLocation } : t,
+  );
+  const facts = shares.location ? dad.lastNight.factsWithLocation : dad.lastNight.facts;
   const handled = checkedInAt !== null;
   const others = dad.careCircle.filter((p) => !p.isMe);
 
@@ -51,9 +56,25 @@ export default function Today() {
 
       <section className="greeting">
         <h1 className="display">Good morning, Maria.</h1>
-        <p>{handled ? "You're caught up. Dad is home and safe." : "One thing from last night needs you."}</p>
+        <p>
+          {!shares.door
+            ? "Dad's choices are set. Nothing urgent to share."
+            : handled
+              ? "You're caught up. Dad is home and safe."
+              : "One thing from last night needs you."}
+        </p>
       </section>
 
+      {!shares.door ? (
+        <article className="research is-locked">
+          <div className="insight-head">
+            <span className="insight-eyebrow">Night alerts are off</span>
+            <span className="research-lock" aria-hidden />
+          </div>
+          <p className="research-lede">Dad hasn&apos;t said yes to sharing when he leaves home at night.</p>
+          <button className="paper-link" onClick={() => setSharesOpen(true)}>See what Dad shares</button>
+        </article>
+      ) : (
       <article className={`night-card ${handled ? "is-handled" : ""}`}>
         <div className="card-top">
           <span className={`flag ${handled ? "flag-done" : "flag-needs"}`}>
@@ -68,16 +89,16 @@ export default function Today() {
           out={dad.lastNight.out as [string, string]}
           outLabel={dad.lastNight.outLabel}
           sleepLine={dad.lastNight.sleepLine}
-          timeline={dad.lastNight.timeline}
+          timeline={timeline}
           muted={handled}
         />
 
         <h2 className="night-headline display">{dad.lastNight.headline}</h2>
-        <p className="night-facts">{dad.lastNight.facts}</p>
+        <p className="night-facts">{facts}</p>
 
         {showDetails && (
           <ol className="night-timeline">
-            {dad.lastNight.timeline.map((item) => (
+            {timeline.map((item) => (
               <li key={item.time} className={item.important ? "important" : ""}>
                 <span className="tl-time">{item.time}</span>
                 <span className="tl-text">{item.text}</span>
@@ -119,10 +140,12 @@ export default function Today() {
           {handled ? "Sam, David and Priya can see you checked in." : dad.lastNight.seenBy}
         </p>
       </article>
+      )}
 
       <section className="status-strip" aria-label="Right now">
         {dad.status.map((s) => {
-          const hidden = (s.label === "Meds" && !shares.meds) || (s.label === "Sleep" && !shares.sleep);
+          const hidden =
+            (s.label === "Meds" && !shares.meds) || (s.label === "Sleep" && !shares.sleep) || (s.label === "Safety" && !shares.door);
           return hidden ? (
             <button key={s.label} className="status-cell is-private" onClick={() => setSharesOpen(true)}>
               <span className="status-label">{s.label}</span>

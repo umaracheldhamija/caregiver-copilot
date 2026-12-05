@@ -235,7 +235,7 @@
       "02:10",
       "02:24"
     ],
-    "facts": "14 min outside · 410 steps · door shut since 2:24",
+    "facts": "14 min outside · 410 steps · door shut 2:24",
     "timeline": [
       {
         "time": "1:50 AM",
@@ -252,7 +252,8 @@
         "time": "2:12 AM",
         "text": "Walking outside, 410 steps",
         "source": "Apple Watch",
-        "important": true
+        "important": true,
+        "withLocation": "Outside, stayed within 150 m of home"
       },
       {
         "time": "2:24 AM",
@@ -277,7 +278,8 @@
       }
     ],
     "sleepLine": "asleep · 3 wake-ups",
-    "seenBy": "Sam, David and Priya will see this."
+    "seenBy": "Sam, David and Priya will see this.",
+    "factsWithLocation": "14 min outside · within 150 m · door shut 2:24"
   },
   "status": [
     {

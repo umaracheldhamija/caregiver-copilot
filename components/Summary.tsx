@@ -68,7 +68,7 @@ export default function Summary() {
 
         <hr />
         <span className="paper-label">In short</span>
-        <p className="paper-overview">{overviewText(shares)}</p>
+        <p className="paper-overview">{overviewText(shares) || "Dad hasn’t chosen to share any device data yet."}</p>
 
         <hr />
         <span className="paper-label">Key observations</span>

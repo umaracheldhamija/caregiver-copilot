@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { dad } from "@/lib/dad";
+import { NEVER, SHARE_OPTIONS } from "@/components/Onboarding";
 import { update, useAppState, type Shares } from "@/lib/store";
 
-// Dad stays in charge: he chooses what his children see. Quiet by default,
-// only the exceptions are shared, and some things are never collected at all.
-
-const NEVER = ["Cameras or microphones in his home", "Where he goes outside the house", "A minute-by-minute activity feed"];
+// Dad's choices, set while he can: nothing is shared until he says yes,
+// and some things are never collected at all.
 
 export default function SharesSheet({ onClose, onChanged }: { onClose: () => void; onChanged: (msg: string) => void }) {
   const { shares, consent } = useAppState();
@@ -21,45 +20,33 @@ export default function SharesSheet({ onClose, onChanged }: { onClose: () => voi
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  function toggle(key: keyof Shares, what: string) {
+  function toggle(key: keyof Shares, name: string) {
     const on = !shares[key];
     update((s) => ({ ...s, shares: { ...s.shares, [key]: on } }));
-    onChanged(on ? `Sharing ${what} again` : `Stopped sharing ${what} with the family`);
+    onChanged(on ? `${dad.person.callName} is sharing ${name.toLowerCase()}` : `${name} is private now`);
   }
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet shares" role="dialog" aria-modal aria-label="What Dad shares" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
-        <p className="eyebrow">Set with {dad.person.callName}</p>
+        <p className="eyebrow">Chosen by {dad.person.callName}</p>
         <h2 className="sheet-title display">What {dad.person.callName} shares</h2>
         <p className="shares-lede">
-          {dad.person.callName} decides what {everyone} can see. Quiet by default: you hear about the exceptions,
-          not every step.
+          {dad.person.callName} chose what {everyone} can see. Nothing is on until he says yes, and you hear about
+          the exceptions, not every step.
         </p>
 
         <ul className="share-list">
-          <li>
-            <div>
-              <span className="share-name">Leaving home at night</span>
-              <span className="share-sub">Front door sensor, 10 PM – 7 AM. {dad.person.callName} asked for this one.</span>
-            </div>
-            <span className="share-always">Always on</span>
-          </li>
-          <li>
-            <div>
-              <span className="share-name">Sleep patterns</span>
-              <span className="share-sub">Broken nights and when they happen. Sleep mat and watch.</span>
-            </div>
-            <Switch on={shares.sleep} label="Sleep patterns" onClick={() => toggle("sleep", "sleep")} />
-          </li>
-          <li>
-            <div>
-              <span className="share-name">Medicines</span>
-              <span className="share-sub">Whether each dose was logged in Apple Health.</span>
-            </div>
-            <Switch on={shares.meds} label="Medicines" onClick={() => toggle("meds", "medicines")} />
-          </li>
+          {SHARE_OPTIONS.map((o) => (
+            <li key={o.key}>
+              <div>
+                <span className="share-name">{o.name}</span>
+                <span className="share-sub">{o.sub}</span>
+              </div>
+              <Switch on={shares[o.key]} label={o.name} onClick={() => toggle(o.key, o.name)} />
+            </li>
+          ))}
           <li>
             <div>
               <span className="share-name">Research model</span>
@@ -73,7 +60,7 @@ export default function SharesSheet({ onClose, onChanged }: { onClose: () => voi
           </li>
         </ul>
 
-        <span className="paper-label">Never collected</span>
+        <span className="paper-label">Never, whatever he picks</span>
         <ul className="never-list">
           {NEVER.map((n) => (
             <li key={n}>{n}</li>

@@ -57,6 +57,8 @@ export default function Today() {
           out={dad.lastNight.out as [string, string]}
           outLabel={dad.lastNight.outLabel}
           sleepLine={dad.lastNight.sleepLine}
+          timeline={dad.lastNight.timeline}
+          muted={handled}
         />
 
         <h2 className="night-headline display">{dad.lastNight.headline}</h2>
@@ -79,6 +81,7 @@ export default function Today() {
             <button
               className="btn done"
               title="Tap to undo"
+              aria-label="Checked in. Tap to undo."
               onClick={() => update((s) => ({ ...s, checkedInAt: null }))}
             >
               <span className="check" aria-hidden>✓</span> Checked in

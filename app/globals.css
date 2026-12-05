@@ -281,11 +281,6 @@ button:disabled, .upload-button.disabled { opacity: 0.5; cursor: not-allowed; }
 @keyframes breathe { 50% { box-shadow: 0 0 0 7px rgba(214, 83, 53, 0.06); } }
 
 /* Night dial */
-.dial { position: relative; margin: 0; width: 100%; max-width: 310px; align-self: center; aspect-ratio: 310 / 170; }
-.dial svg { display: block; overflow: visible; }
-.dial-sleep { animation: draw 900ms ease-out both; stroke-dasharray: 400; }
-@keyframes draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
-.is-handled .dial-out { stroke: #c9bde6; transition: stroke 400ms; }
 .dial-out-label {
   position: absolute; transform: translateX(-50%);
   font-size: 11px; font-weight: 600; color: var(--coral-text); white-space: nowrap;
@@ -405,3 +400,34 @@ button:disabled, .upload-button.disabled { opacity: 0.5; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ================= Night dial (scrubbable) ================= */
+.dial { position: relative; margin: 18px 0 0; width: 100%; max-width: 320px; align-self: center; aspect-ratio: 320 / 216; }
+.dial svg { display: block; overflow: visible; touch-action: none; cursor: grab; }
+.dial.is-dragging svg { cursor: grabbing; }
+.dial-hit { pointer-events: stroke; }
+.dial .tick { fill: #c9bfe3; }
+.dial .tick.important { fill: #d65335; }
+.dial.is-muted .tick.important { fill: var(--ink-3); }
+.dial.is-muted .dial-out { stroke: #b7a9e3; }
+.dial.is-muted .dial-out-glow { opacity: 0; }
+.handle-halo { fill: rgba(90, 63, 192, 0.12); transition: r 160ms ease; }
+.is-dragging .handle-halo { r: 20; }
+.handle-knob { fill: #fff; stroke: rgba(35, 26, 51, 0.08); filter: drop-shadow(0 2px 6px rgba(35, 26, 51, 0.25)); }
+.handle-dot { fill: var(--violet); }
+.handle-dot.out { fill: #e8613f; }
+.dial-slider { position: absolute; inset: 0 10% 30% 10%; border-radius: 50% 50% 0 0; pointer-events: none; }
+.dial-slider:focus-visible { outline: 2px solid var(--violet); outline-offset: 4px; }
+.dial-out-label { top: -18px; transition: color 300ms; }
+.dial-center {
+  all: unset; box-sizing: border-box; position: absolute; left: 20%; right: 20%; top: 46%;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; cursor: default;
+}
+.dial-center:focus-visible { outline: 2px solid var(--violet); border-radius: 12px; }
+.dial-total { font-variant-numeric: tabular-nums; }
+.dial-sub { min-height: 16px; transition: color 200ms; }
+.dial-sub.is-out { color: var(--coral-text); font-weight: 600; }
+.dial-end { bottom: auto; top: 84%; transform: translateX(-50%); }
+.dial-start { left: 8.1%; }
+.dial-finish { left: 91.9%; right: auto; }
+.dial-hint { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 11px; color: var(--ink-3); }

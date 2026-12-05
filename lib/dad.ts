@@ -1,7 +1,7 @@
-import raw from "@/data/bob.json";
+import raw from "@/data/dad.json";
 
-// Bob's demo data. One file, so every screen tells the same story.
-export type NightEvent = { type: "bathroom" | "door"; time: string };
+// Dad's demo data. One file, so every screen tells the same story.
+export type NightEvent = { type: "up" | "door"; time: string };
 export type Night = {
   date: string;
   sleep: [string, string][];
@@ -10,7 +10,7 @@ export type Night = {
 };
 export type TimedItem = { time: string; text: string; source: string; important?: boolean };
 
-export const bob = raw as typeof raw & { nights: Night[] };
+export const dad = raw as typeof raw & { nights: Night[] };
 
 // The night runs from 10 PM to 7 AM: 540 minutes.
 export const NIGHT_START_HOUR = 22;

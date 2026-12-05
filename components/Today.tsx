@@ -3,15 +3,22 @@
 import { useEffect, useState } from "react";
 import NightDial from "@/components/NightDial";
 import NoteSheet from "@/components/NoteSheet";
+import SharesSheet from "@/components/SharesSheet";
 import { dad, dayLabel, type Night } from "@/lib/dad";
 import { clockNow, update, useAppState } from "@/lib/store";
 
 // Today answers one question: did anything happen last night that needs me?
 export default function Today() {
-  const { checkedInAt } = useAppState();
+  const { checkedInAt, shares } = useAppState();
   const [showDetails, setShowDetails] = useState(false);
   const [showRoutine, setShowRoutine] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [sharesOpen, setSharesOpen] = useState(false);
+
+  // /?shares opens "What Dad shares" directly (used by the locked Patterns card).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("shares")) setSharesOpen(true);
+  }, []);
   const [toast, setToast] = useState<string | null>(null);
 
   const lastNight = dad.nights[dad.nights.length - 1] as Night;
@@ -29,13 +36,17 @@ export default function Today() {
     <div className="today">
       <header className="today-header">
         <span className="eyebrow">{dayLabel(dad.today).long}</span>
-        <div className="circle" aria-label={`Care circle: ${dad.careCircle.map((p) => p.name).join(", ")}`}>
+        <button
+          className="circle"
+          aria-label={`What Dad shares with ${dad.careCircle.map((p) => p.name).join(", ")}`}
+          onClick={() => setSharesOpen(true)}
+        >
           {dad.careCircle.map((p) => (
             <span key={p.initial} className={`avatar ${p.isMe ? "me" : ""}`} title={`${p.name} · ${p.role}`}>
               {p.initial}
             </span>
           ))}
-        </div>
+        </button>
       </header>
 
       <section className="greeting">
@@ -110,13 +121,22 @@ export default function Today() {
       </article>
 
       <section className="status-strip" aria-label="Right now">
-        {dad.status.map((s) => (
-          <div key={s.label} className="status-cell">
-            <span className="status-label">{s.label}</span>
-            <span className="status-value display">{s.value}</span>
-            <span className={`status-sub ${"warn" in s && s.warn ? "warn" : ""}`}>{s.sub}</span>
-          </div>
-        ))}
+        {dad.status.map((s) => {
+          const hidden = (s.label === "Meds" && !shares.meds) || (s.label === "Sleep" && !shares.sleep);
+          return hidden ? (
+            <button key={s.label} className="status-cell is-private" onClick={() => setSharesOpen(true)}>
+              <span className="status-label">{s.label}</span>
+              <span className="status-value display">Private</span>
+              <span className="status-sub">Dad&apos;s choice</span>
+            </button>
+          ) : (
+            <div key={s.label} className="status-cell">
+              <span className="status-label">{s.label}</span>
+              <span className="status-value display">{s.value}</span>
+              <span className={`status-sub ${"warn" in s && s.warn ? "warn" : ""}`}>{s.sub}</span>
+            </div>
+          );
+        })}
       </section>
 
       <section className={`routine ${showRoutine ? "open" : ""}`}>
@@ -147,6 +167,9 @@ export default function Today() {
 
       {noteOpen && (
         <NoteSheet onClose={() => setNoteOpen(false)} onSaved={() => setToast("Note saved to Dad's summary")} />
+      )}
+      {sharesOpen && (
+        <SharesSheet onClose={() => setSharesOpen(false)} onChanged={setToast} />
       )}
       {toast && (
         <div className="toast" role="status">

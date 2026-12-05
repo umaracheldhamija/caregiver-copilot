@@ -11,7 +11,9 @@ import {
   type NightEvent,
 } from "@/lib/dad";
 import { analyse, type PatternResult } from "@/lib/patterns";
+import Link from "next/link";
 import { update, useAppState } from "@/lib/store";
+import Research from "@/components/Research";
 
 // Patterns answers: is last night a one-off, or part of something the doctor should hear about?
 const nights = dad.nights as Night[];
@@ -36,7 +38,7 @@ function shortDate(iso: string) {
 }
 
 export default function Patterns() {
-  const { forDoctor } = useAppState();
+  const { forDoctor, shares } = useAppState();
   const [view, setView] = useState<"week" | "month">("week");
   const [selected, setSelected] = useState<string | null>(null); // a night's date
   const [toast, setToast] = useState<string | null>(null);
@@ -93,8 +95,21 @@ export default function Patterns() {
           : `30 nights · ${shortDate(dad.month.from)} – ${shortDate(dad.month.to)}`}
       </p>
 
+      {!shares.sleep ? (
+        <article className="research is-locked">
+          <div className="insight-head">
+            <span className="insight-eyebrow">Sleep is private</span>
+            <span className="research-lock" aria-hidden />
+          </div>
+          <p className="research-lede">
+            Dad isn&apos;t sharing sleep patterns right now. You&apos;ll still hear if he leaves home at night.
+          </p>
+          <Link className="paper-link" href="/?shares">See what Dad shares</Link>
+        </article>
+      ) : (
+        <>
       {view === "week" ? (
-        <WeekPanel pattern={pattern} selected={selected} onSelect={(d) => setSelected(d === selected ? null : d)} />
+        <WeekPanel pattern={pattern} meds={shares.meds} selected={selected} onSelect={(d) => setSelected(d === selected ? null : d)} />
       ) : (
         <MonthPanel onOpenNight={openNight} />
       )}
@@ -110,6 +125,10 @@ export default function Patterns() {
         onToggle={() => toggleForDoctor(view === "week" ? dad.pattern.id : dad.month.id)}
       />
 
+      <Research />
+        </>
+      )}
+
       {toast && (
         <div className="toast" role="status">
           {toast}
@@ -121,7 +140,8 @@ export default function Patterns() {
 
 /* ---------- Week: one row per night ---------- */
 
-function WeekPanel({ pattern, selected, onSelect }: { pattern: PatternResult; selected: string | null; onSelect: (date: string) => void }) {
+function WeekPanel(props: { pattern: PatternResult; meds: boolean; selected: string | null; onSelect: (date: string) => void }) {
+  const { pattern, meds, selected, onSelect } = props;
   const [bandStart, bandEnd] = pattern.band ?? ["00:00", "00:00"];
   const isBroken = (n: Night) => pattern.brokenDates.includes(n.date);
   const night = nights.find((n) => n.date === selected);
@@ -131,7 +151,7 @@ function WeekPanel({ pattern, selected, onSelect }: { pattern: PatternResult; se
   } as CSSProperties;
 
   return (
-    <section className="night-sky" aria-label="The last 7 nights">
+    <section className={`night-sky ${meds ? "" : "no-meds"}`} aria-label="The last 7 nights">
       <div className="sky-head">
         <span>Nights · 10 PM – 7 AM</span>
         <span>AM dose</span>

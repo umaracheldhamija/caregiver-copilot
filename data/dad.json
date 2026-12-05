@@ -235,7 +235,7 @@
       "02:10",
       "02:24"
     ],
-    "facts": "14 min outside · within 150 m · locked since 2:25",
+    "facts": "14 min outside · 410 steps · door shut since 2:24",
     "timeline": [
       {
         "time": "1:50 AM",
@@ -250,7 +250,7 @@
       },
       {
         "time": "2:12 AM",
-        "text": "Left the safe zone, stayed within 150 m",
+        "text": "Walking outside, 410 steps",
         "source": "Apple Watch",
         "important": true
       },
@@ -404,6 +404,11 @@
       "date": "2026-12-03",
       "by": "Sam",
       "text": "Called at 10. He hadn’t taken the morning pill and said he was too tired for breakfast."
+    },
+    {
+      "date": "2026-12-02",
+      "by": "David",
+      "text": "The neighbor saw him at the front door around 2 AM. He told her he was late for work."
     }
   ],
   "hospitals": [
@@ -416,12 +421,60 @@
       "use": "Procedures"
     }
   ],
-  "summaryDraft": {
-    "overview": "Over the last 30 days Robert's nights have become more broken, mostly between 1 and 2:30 AM. The front door sensor recorded him leaving the house at night 4 times, up from once the month before, most recently on Dec 5 at 2:10 AM; each time he came back on his own within about 15 minutes. On 2 of those mornings his morning dose was not logged.",
-    "questions": [
-      "Could the night-time waking be linked to the timing of his evening medication?",
-      "What should we do differently on nights he tries to go out?",
-      "Is it time to plan for someone staying with him overnight?"
-    ]
-  }
+  "days": [
+    {
+      "date": "2026-11-29",
+      "steps": 4300,
+      "napMinutes": 20,
+      "sleepHeartRate": 61
+    },
+    {
+      "date": "2026-11-30",
+      "steps": 4100,
+      "napMinutes": 25,
+      "sleepHeartRate": 62
+    },
+    {
+      "date": "2026-12-01",
+      "steps": 4500,
+      "napMinutes": 15,
+      "sleepHeartRate": 60
+    },
+    {
+      "date": "2026-12-02",
+      "steps": 3200,
+      "napMinutes": 55,
+      "sleepHeartRate": 66
+    },
+    {
+      "date": "2026-12-03",
+      "steps": 2600,
+      "napMinutes": 70,
+      "sleepHeartRate": 68
+    },
+    {
+      "date": "2026-12-04",
+      "steps": 2400,
+      "napMinutes": 65,
+      "sleepHeartRate": 69
+    },
+    {
+      "date": "2026-12-05",
+      "steps": 2100,
+      "napMinutes": 80,
+      "sleepHeartRate": 70
+    }
+  ],
+  "meds": [
+    {
+      "name": "Morning pills",
+      "time": "09:00",
+      "source": "Apple Health"
+    },
+    {
+      "name": "Donepezil 10 mg",
+      "time": "21:00",
+      "source": "Apple Health"
+    }
+  ]
 }

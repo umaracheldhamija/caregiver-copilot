@@ -1,7 +1,7 @@
 import { dad, dayLabel } from "@/lib/dad";
 
 // Everything the doctor summary is built from, in one place, so the screen
-// and the Claude prompt can never disagree about the numbers.
+// and the shared text can never disagree about the numbers.
 
 const DAY = 86_400_000;
 
@@ -45,6 +45,10 @@ export const observations = [
   },
 ];
 
+/** The observations Dad shares: sleep and medicines can each be private. */
+export const sharedObservations = (shares: { sleep: boolean; meds: boolean }) =>
+  observations.filter((o) => (o.id === "broken" ? shares.sleep : o.id === "doses" ? shares.meds : true));
+
 /** The patterns Maria can flag on the Patterns screen. */
 export const flaggable: Record<string, string> = {
   [dad.pattern.id]: dad.pattern.text,
@@ -53,16 +57,31 @@ export const flaggable: Record<string, string> = {
 
 export const sourcesLine = "Apple Watch (Apple Health), Withings sleep mat, Aqara door sensor, medication log in Apple Health";
 
-/** Plain facts for Claude. Only numbers from the devices, nothing interpreted. */
-export function factsForClaude() {
-  const p = dad.person;
+/** The overview, assembled from the numbers above. No AI: every word traces back to a device. */
+export function overviewText(shares = { sleep: true, meds: true }): string {
+  const { month, person } = dad;
+  const first = person.fullName.split(" ")[0];
+  const lastExit = month.exitDates[month.exitDates.length - 1];
+  const [out, back] = dad.lastNight.out;
+  const clock = (c: string) => {
+    const [h, m] = c.split(":").map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+  };
+  const prev = month.exitsPrevious30 === 1 ? "once" : `${month.exitsPrevious30} times`;
+  const missedAfterBroken = shares.sleep && missed.every((d) => month.brokenDates.includes(d));
   return [
-    `Patient: ${p.fullName}, ${p.age}, ${p.condition}. ${p.home}.`,
-    `Visit: ${dad.visit.doctor}, ${dad.visit.place}, ${dad.visit.date}.`,
-    `Period: ${dad.month.from} to ${dad.month.to}. Sources: ${sourcesLine}.`,
-    ...observations.map((o) => `- ${o.value} ${o.label} (${o.sub}).`),
-    `- Night exits on: ${dad.month.exitDates.join(", ")}.`,
-    `- Last night: ${dad.lastNight.headline} ${dad.lastNight.facts}`,
-    `- Pattern from the last 7 nights: ${dad.pattern.text}`,
-  ].join("\n");
+    shares.sleep &&
+      `Over the last ${monthDays.length} days, ${first} had ${month.brokenDates.length} broken nights, ${brokenRecent} of them in the last 2 weeks.`,
+    `The front door sensor recorded him leaving the house at night ${month.exitDates.length} times, up from ${prev} in the 30 days before; the latest was ${short(lastExit)} at ${clock(out)}, and he came back at ${clock(back)}.`,
+    shares.meds &&
+      `${missed.length} morning doses were not logged, on ${missed.map(short).join(" and ")}${missedAfterBroken ? ", both after broken nights" : ""}.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
+
+export const defaultQuestions = [
+  "What should we do differently on nights he tries to go out?",
+  "Could the night-time waking be linked to the timing of his evening medicine?",
+  "How should we handle the morning dose after a bad night?",
+];

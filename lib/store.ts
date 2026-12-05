@@ -1,25 +1,33 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { ResearchResult } from "@/lib/research";
 
 // What Maria does in the app (check-ins, voice notes, items for the doctor).
 // Kept in the browser's localStorage so it survives a reload and every tab sees it.
 export type SavedNote = { id: string; date: string; by: string; text: string; fromVoice: boolean };
-export type VisitSummary = {
-  overview: string;
-  questions: string[];
-  source: "claude" | "draft"; // "draft" = the built-in text, used when Claude can't be reached
-  inputs: string; // which notes and flagged patterns it was written from
-};
+export type Consent = { by: string; at: string }; // who agreed, and when (ISO time)
+export type Shares = { sleep: boolean; meds: boolean }; // what Dad chose to share beyond safety alerts
 export type AppState = {
   checkedInAt: string | null; // e.g. "7:52 AM"
   notes: SavedNote[];
   forDoctor: string[]; // ids of insights Maria added to the doctor summary
-  summary: VisitSummary | null;
+  questions: string[] | null; // the family's edited visit questions (null = the defaults)
+  shares: Shares;
+  consent: Consent | null; // research use of Dad's data
+  research: ResearchResult | null; // the last research-preview result
 };
 
-const KEY = "caregiver-copilot:v2";
-const EMPTY: AppState = { checkedInAt: null, notes: [], forDoctor: [], summary: null };
+const KEY = "caregiver-copilot:v3";
+const EMPTY: AppState = {
+  checkedInAt: null,
+  notes: [],
+  forDoctor: [],
+  questions: null,
+  shares: { sleep: true, meds: true },
+  consent: null,
+  research: null,
+};
 
 let state: AppState = EMPTY;
 let loaded = false;

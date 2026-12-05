@@ -1,63 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { dad, dayLabel } from "@/lib/dad";
-import { getState, update, useAppState, type AppState } from "@/lib/store";
-import { flaggable, monthDays, observations, sourcesLine } from "@/lib/visit";
+import { update, useAppState, type AppState } from "@/lib/store";
+import { defaultQuestions, flaggable, monthDays, overviewText, sharedObservations, sourcesLine } from "@/lib/visit";
 
-// One page Dr. Okafor can read in 30 seconds. Numbers come from the devices,
-// the words come from Claude, the notes come from the family.
+// One page Dr. Okafor can read in 30 seconds. Every number and sentence comes
+// from the devices; the notes and questions come from the family.
 
 const short = (iso: string) => dayLabel(iso).long.split(", ")[1]; // "Dec 5"
 
 function allNotes(s: AppState) {
   return [...s.notes, ...dad.notes].sort((a, b) => b.date.localeCompare(a.date));
 }
-const inputsKey = (s: AppState) => JSON.stringify([s.notes.map((n) => n.id), [...s.forDoctor].sort()]);
 
 export default function Summary() {
   const state = useAppState();
-  const { summary, forDoctor } = state;
+  const { forDoctor, consent, research, shares } = state;
+  const questions = state.questions ?? defaultQuestions;
   const notes = allNotes(state);
-  const [writing, setWriting] = useState(false);
   const [editing, setEditing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const started = useRef(false);
-  const stale = summary !== null && summary.inputs !== inputsKey(state);
 
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 3000);
     return () => clearTimeout(timer);
   }, [toast]);
-
-  async function write() {
-    const s = getState();
-    setWriting(true);
-    try {
-      const res = await fetch("/api/summary", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ notes: allNotes(s), flagged: s.forDoctor }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      update((x) => ({ ...x, summary: { ...data, source: "claude", inputs: inputsKey(s) } }));
-    } catch {
-      // The demo must never show an empty page: fall back to the built-in draft.
-      update((x) => ({ ...x, summary: { ...dad.summaryDraft, source: "draft", inputs: inputsKey(s) } }));
-      setToast("Claude is offline. Showing the built-in draft.");
-    }
-    setWriting(false);
-  }
-
-  // First visit: Claude writes the page. Later visits reuse what was written.
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    if (!getState().summary) write();
-  }, []);
 
   async function share() {
     const text = shareText(state);
@@ -97,29 +67,12 @@ export default function Summary() {
         <p className="paper-note">Prepared by a family caregiver from home devices and notes. Not a clinical assessment.</p>
 
         <hr />
-        <div className="paper-label">
-          <span>In short</span>
-          {writing ? (
-            <span className="by-claude">Claude is writing…</span>
-          ) : stale ? (
-            <button className="paper-link" onClick={write}>New info · Update with Claude</button>
-          ) : summary ? (
-            <button className="paper-link quiet" onClick={write} title="Write it again">
-              {summary.source === "claude" ? "Written by Claude · Rewrite" : "Built-in draft · Try Claude"}
-            </button>
-          ) : null}
-        </div>
-        {writing || !summary ? (
-          <div className="shimmer" aria-label="Writing the summary">
-            <span /><span /><span />
-          </div>
-        ) : (
-          <p className="paper-overview">{summary.overview}</p>
-        )}
+        <span className="paper-label">In short</span>
+        <p className="paper-overview">{overviewText(shares)}</p>
 
         <hr />
         <span className="paper-label">Key observations</span>
-        {observations.map((o) => (
+        {sharedObservations(shares).map((o) => (
           <div key={o.id} className="obs">
             <span className="obs-value display">{o.value}</span>
             <div className="obs-body">
@@ -146,20 +99,33 @@ export default function Summary() {
           </p>
         )}
 
+        {consent && research && (
+          <>
+            <hr />
+            <div className="paper-label">
+              <span>Possible factors</span>
+              <span className="research-tag">Research preview</span>
+            </div>
+            <ol className="paper-factors">
+              {research.factors.slice(0, 3).map((f) => (
+                <li key={f.id}>
+                  <strong>{f.title}</strong>
+                  <span>{f.askDoctor}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="paper-note">{research.disclaimer}</p>
+          </>
+        )}
+
         <hr />
         <div className="paper-label">
           <span>Questions for the visit</span>
-          {summary && !writing && (
-            <button className="paper-link" onClick={() => setEditing((v) => !v)}>
-              {editing ? "Done" : "Edit"}
-            </button>
-          )}
+          <button className="paper-link" onClick={() => setEditing((v) => !v)}>
+            {editing ? "Done" : "Edit"}
+          </button>
         </div>
-        {summary && !writing ? (
-          <Questions questions={summary.questions} editing={editing} />
-        ) : (
-          <div className="shimmer short" aria-hidden><span /><span /></div>
-        )}
+        <Questions questions={questions} editing={editing} />
 
         <hr />
         <span className="paper-label">Caregiver notes</span>
@@ -179,10 +145,10 @@ export default function Summary() {
         {dad.person.callName}&apos;s consent on file. Maria is his health care proxy. Link expires in 7 days.
       </p>
       <div className="summary-actions">
-        <button className="btn primary-v share" onClick={share} disabled={writing}>
+        <button className="btn primary-v share" onClick={share}>
           Share with {dad.visit.doctor}
         </button>
-        <button className="btn pdf" onClick={() => window.print()} disabled={writing}>
+        <button className="btn pdf" onClick={() => window.print()}>
           PDF
         </button>
       </div>
@@ -199,8 +165,7 @@ export default function Summary() {
 
 /* Questions: numbered, and editable in place */
 function Questions({ questions, editing }: { questions: string[]; editing: boolean }) {
-  const save = (next: string[]) =>
-    update((s) => (s.summary ? { ...s, summary: { ...s.summary, questions: next } } : s));
+  const save = (next: string[]) => update((s) => ({ ...s, questions: next }));
 
   if (!editing) {
     return (
@@ -257,16 +222,20 @@ function Strip({ kind }: { kind: "exits" | "broken" | "doses" }) {
 
 /* What goes in the message to the doctor */
 function shareText(s: AppState) {
-  const sum = s.summary;
+  const questions = (s.questions ?? defaultQuestions).filter((q) => q.trim());
+  const factors = s.consent && s.research ? s.research.factors.slice(0, 3) : [];
   return [
     `${dad.person.fullName}, ${dad.person.age}: last 30 days (${short(dad.month.from)} – ${short(dad.month.to)})`,
     `For ${dad.visit.doctor}, ${dad.visit.place}, visit on ${short(dad.visit.date)}.`,
     "",
-    sum?.overview ?? "",
+    overviewText(s.shares),
     "",
-    ...observations.map((o) => `• ${o.value} ${o.label} (${o.sub})`),
+    ...sharedObservations(s.shares).map((o) => `• ${o.value} ${o.label} (${o.sub})`),
     ...(s.forDoctor.length ? ["", "Flagged by the family:", ...s.forDoctor.filter((id) => id in flaggable).map((id) => `• ${flaggable[id]}`)] : []),
-    ...(sum?.questions.length ? ["", "Questions for the visit:", ...sum.questions.filter(Boolean).map((q, i) => `${i + 1}. ${q}`)] : []),
+    ...(factors.length
+      ? ["", "Possible factors to discuss (research preview, not FDA cleared, not a diagnosis):", ...factors.map((f) => `• ${f.title}: ${f.askDoctor}`)]
+      : []),
+    ...(questions.length ? ["", "Questions for the visit:", ...questions.map((q, i) => `${i + 1}. ${q}`)] : []),
     "",
     "Prepared by the family from home devices and notes. Not a clinical assessment.",
   ].join("\n");

@@ -415,5 +415,13 @@
       "name": "Mount Sinai",
       "use": "Procedures"
     }
-  ]
+  ],
+  "summaryDraft": {
+    "overview": "Over the last 30 days Robert's nights have become more broken, mostly between 1 and 2:30 AM. The front door sensor recorded him leaving the house at night 4 times, up from once the month before, most recently on Dec 5 at 2:10 AM; each time he came back on his own within about 15 minutes. On 2 of those mornings his morning dose was not logged.",
+    "questions": [
+      "Could the night-time waking be linked to the timing of his evening medication?",
+      "What should we do differently on nights he tries to go out?",
+      "Is it time to plan for someone staying with him overnight?"
+    ]
+  }
 }

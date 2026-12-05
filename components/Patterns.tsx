@@ -10,14 +10,14 @@ import {
   type Night,
   type NightEvent,
 } from "@/lib/dad";
+import { analyse, type PatternResult } from "@/lib/patterns";
 import { update, useAppState } from "@/lib/store";
 
 // Patterns answers: is last night a one-off, or part of something the doctor should hear about?
 const nights = dad.nights as Night[];
 
-// A night is "broken" when two or more wake-ups or door events were picked up.
-// (Step 5 moves this rule into the Modal pattern job; this is the in-app fallback.)
-const isBroken = (n: Night) => n.events.length >= 2;
+// Shown instantly while the Modal pattern job is asked; the answer is the same logic.
+const LOCAL = analyse(nights);
 
 const EVENT = {
   up: { label: "Out of bed", source: "Withings mat" },
@@ -40,6 +40,19 @@ export default function Patterns() {
   const [view, setView] = useState<"week" | "month">("week");
   const [selected, setSelected] = useState<string | null>(null); // a night's date
   const [toast, setToast] = useState<string | null>(null);
+  const [pattern, setPattern] = useState<PatternResult>(LOCAL);
+
+  // Ask the pattern job (Modal, or the in-app fallback) once per visit.
+  useEffect(() => {
+    let live = true;
+    fetch("/api/patterns")
+      .then((r) => r.json())
+      .then((p: PatternResult) => live && setPattern(p))
+      .catch(() => live && setPattern({ ...LOCAL, engine: "in-app" }));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -81,7 +94,7 @@ export default function Patterns() {
       </p>
 
       {view === "week" ? (
-        <WeekPanel selected={selected} onSelect={(d) => setSelected(d === selected ? null : d)} />
+        <WeekPanel pattern={pattern} selected={selected} onSelect={(d) => setSelected(d === selected ? null : d)} />
       ) : (
         <MonthPanel onOpenNight={openNight} />
       )}
@@ -89,8 +102,9 @@ export default function Patterns() {
       <Insight
         key={view}
         eyebrow={view === "week" ? "Pattern · worth mentioning" : "Month · worth mentioning"}
-        basis={view === "week" ? dad.pattern.basis : "Based on 30 nights"}
-        text={view === "week" ? dad.pattern.text : dad.month.text}
+        basis={view === "week" ? pattern.basis : "Based on 30 nights"}
+        text={view === "week" ? pattern.text : dad.month.text}
+        engine={view === "week" ? pattern.engine ?? "checking" : null}
         sources={view === "week" ? dad.pattern.sources : dad.month.sources}
         added={forDoctor.includes(view === "week" ? dad.pattern.id : dad.month.id)}
         onToggle={() => toggleForDoctor(view === "week" ? dad.pattern.id : dad.month.id)}
@@ -107,8 +121,9 @@ export default function Patterns() {
 
 /* ---------- Week: one row per night ---------- */
 
-function WeekPanel({ selected, onSelect }: { selected: string | null; onSelect: (date: string) => void }) {
-  const [bandStart, bandEnd] = dad.pattern.band;
+function WeekPanel({ pattern, selected, onSelect }: { pattern: PatternResult; selected: string | null; onSelect: (date: string) => void }) {
+  const [bandStart, bandEnd] = pattern.band ?? ["00:00", "00:00"];
+  const isBroken = (n: Night) => pattern.brokenDates.includes(n.date);
   const night = nights.find((n) => n.date === selected);
   const band = {
     "--band-left": nightPercent(bandStart) / 100,
@@ -301,6 +316,7 @@ function Insight(props: {
   sources: string[];
   added: boolean;
   onToggle: () => void;
+  engine: "modal" | "in-app" | "checking" | null;
 }) {
   return (
     <article className="insight">
@@ -309,6 +325,11 @@ function Insight(props: {
         <span className="insight-basis">{props.basis}</span>
       </div>
       <p className="insight-text display">{props.text}</p>
+      {props.engine && (
+        <span className={`engine is-${props.engine}`}>
+          {props.engine === "modal" ? "Found by the pattern job on Modal" : props.engine === "in-app" ? "Found in the app" : "Checking with Modal…"}
+        </span>
+      )}
       <div className="chips">
         {props.sources.map((s) => (
           <span key={s} className="chip">{s}</span>

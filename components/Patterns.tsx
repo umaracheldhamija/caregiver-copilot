@@ -14,6 +14,7 @@ import { analyse, type PatternResult } from "@/lib/patterns";
 import Link from "next/link";
 import { update, useAppState } from "@/lib/store";
 import Research from "@/components/Research";
+import HisNormal from "@/components/HisNormal";
 
 // Patterns answers: is last night a one-off, or part of something the doctor should hear about?
 const nights = dad.nights as Night[];
@@ -94,6 +95,8 @@ export default function Patterns() {
           ? `${nights.length} nights · ${shortDate(first)} – ${shortDate(last)}`
           : `30 nights · ${shortDate(dad.month.from)} – ${shortDate(dad.month.to)}`}
       </p>
+
+      <HisNormal onAdded={(added) => setToast(added ? "Added to the summary for Dr. Okafor" : "Removed from the summary")} />
 
       {!shares.sleep ? (
         <article className="research is-locked">

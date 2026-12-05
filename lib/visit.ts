@@ -1,3 +1,4 @@
+import { baseline, FLAG_AT, type HistoryDay } from "@/lib/baseline";
 import { dad, dayLabel } from "@/lib/dad";
 import type { Shares } from "@/lib/store";
 
@@ -49,6 +50,21 @@ export const observations = [
 /** The observations Dad shares: sleep and medicines can each be private. */
 const NEEDS: Record<string, keyof Shares> = { exits: "door", broken: "sleep", doses: "meds" };
 export const sharedObservations = (shares: Shares) => observations.filter((o) => shares[NEEDS[o.id]]);
+
+/** "His normal": the drift the baseline model found, as one line for the doctor. */
+export const DRIFT_ID = "baseline-drift";
+export function driftText(shares: Shares): string | null {
+  const r = baseline(dad.history as HistoryDay[], shares, FLAG_AT);
+  if (!r.streak) return null;
+  const moved = r.drivers.map((d) => `${d.label.toLowerCase()} ${d.usual} → ${d.recent}${d.unit ? ` ${d.unit}` : ""}`);
+  return `${r.headline}, compared with his own baseline from ${r.trainedOn.split(" (")[0]}: ${moved.join("; ")}. Flagged for the doctor to evaluate, not a diagnosis.`;
+}
+
+/** The text for anything Maria flagged on Patterns, or null if it no longer applies. */
+export function flaggedText(id: string, shares: Shares): string | null {
+  if (id === DRIFT_ID) return driftText(shares);
+  return flaggable[id] ?? null;
+}
 
 /** The patterns Maria can flag on the Patterns screen. */
 export const flaggable: Record<string, string> = {

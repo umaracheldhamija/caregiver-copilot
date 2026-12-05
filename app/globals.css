@@ -742,3 +742,30 @@ button:disabled, .upload-button.disabled { opacity: 0.5; cursor: not-allowed; }
 .engine.is-modal::before { background: #3fb67a; }
 .engine.is-checking::before { animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.3; } }
+
+/* ================= His normal (personal baseline model) ================= */
+.his-normal {
+  margin-top: 12px; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 24px;
+  background: rgba(255, 255, 255, 0.85); border: 1px solid #fff; animation: rise 220ms ease-out;
+}
+.his-headline { margin: 0; font-size: 21px; line-height: 26px; font-weight: 500; letter-spacing: -0.3px; text-wrap: balance; }
+.his-normal.is-drifting .his-headline { color: var(--coral-text); }
+.his-detail { margin: 0; font-size: 14.5px; line-height: 20px; color: var(--ink-2); }
+.drift-chart { width: 100%; height: auto; display: block; overflow: visible; }
+.drift-train { fill: rgba(90, 63, 192, 0.05); }
+.drift-bar { fill: var(--violet-300); }
+.drift-bar.is-training { fill: #d9d2ea; }
+.drift-bar.is-flagged { fill: var(--coral); }
+.drift-line { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.drift-label { font-size: 8.5px; fill: var(--ink-3); }
+.drivers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.drivers li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding: 9px 0; border-top: 1px solid rgba(35, 26, 51, 0.08); font-size: 14.5px;
+}
+.driver-name { color: var(--ink); }
+.driver-move { white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.driver-move strong { color: var(--ink); font-weight: 600; }
+.driver-usual { color: var(--ink-3); }
+.driver-unit { color: var(--ink-3); font-size: 12.5px; }
+.his-foot { display: flex; flex-direction: column; gap: 8px; }

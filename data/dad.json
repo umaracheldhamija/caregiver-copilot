@@ -478,5 +478,307 @@
       "time": "21:00",
       "source": "Apple Health"
     }
+  ],
+  "history": [
+    {
+      "date": "2026-11-06",
+      "sleepHours": 7.8,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 61,
+      "steps": 4150,
+      "napMinutes": 15,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-07",
+      "sleepHours": 7.4,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 63,
+      "steps": 3900,
+      "napMinutes": 30,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-08",
+      "sleepHours": 7.6,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 59,
+      "steps": 4100,
+      "napMinutes": 15,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-09",
+      "sleepHours": 7.7,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 63,
+      "steps": 4100,
+      "napMinutes": 30,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-10",
+      "sleepHours": 6.9,
+      "wakeUps": 2,
+      "doorOpens": 0,
+      "sleepHeartRate": 62,
+      "steps": 4700,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-11",
+      "sleepHours": 7.9,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 60,
+      "steps": 4450,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-12",
+      "sleepHours": 7.5,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 61,
+      "steps": 3950,
+      "napMinutes": 10,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-13",
+      "sleepHours": 7.6,
+      "wakeUps": 1,
+      "doorOpens": 0,
+      "sleepHeartRate": 61,
+      "steps": 4750,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-14",
+      "sleepHours": 7.9,
+      "wakeUps": 1,
+      "doorOpens": 0,
+      "sleepHeartRate": 63,
+      "steps": 3950,
+      "napMinutes": 25,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-15",
+      "sleepHours": 6.6,
+      "wakeUps": 2,
+      "doorOpens": 0,
+      "sleepHeartRate": 61,
+      "steps": 4750,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-16",
+      "sleepHours": 7.8,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 59,
+      "steps": 4150,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-17",
+      "sleepHours": 8.1,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 59,
+      "steps": 4400,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-18",
+      "sleepHours": 6.9,
+      "wakeUps": 2,
+      "doorOpens": 0,
+      "sleepHeartRate": 61,
+      "steps": 4050,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-19",
+      "sleepHours": 7.6,
+      "wakeUps": 1,
+      "doorOpens": 0,
+      "sleepHeartRate": 59,
+      "steps": 4750,
+      "napMinutes": 15,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-20",
+      "sleepHours": 6.9,
+      "wakeUps": 2,
+      "doorOpens": 0,
+      "sleepHeartRate": 60,
+      "steps": 4050,
+      "napMinutes": 25,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-21",
+      "sleepHours": 7.6,
+      "wakeUps": 1,
+      "doorOpens": 0,
+      "sleepHeartRate": 60,
+      "steps": 4300,
+      "napMinutes": 10,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-22",
+      "sleepHours": 7.5,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 61,
+      "steps": 4400,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-23",
+      "sleepHours": 7.4,
+      "wakeUps": 1,
+      "doorOpens": 0,
+      "sleepHeartRate": 61,
+      "steps": 4100,
+      "napMinutes": 25,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-24",
+      "sleepHours": 6.8,
+      "wakeUps": 2,
+      "doorOpens": 1,
+      "sleepHeartRate": 62,
+      "steps": 4000,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-25",
+      "sleepHours": 7.4,
+      "wakeUps": 1,
+      "doorOpens": 0,
+      "sleepHeartRate": 63,
+      "steps": 4200,
+      "napMinutes": 30,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-26",
+      "sleepHours": 6.9,
+      "wakeUps": 2,
+      "doorOpens": 0,
+      "sleepHeartRate": 63,
+      "steps": 4400,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-27",
+      "sleepHours": 6.7,
+      "wakeUps": 2,
+      "doorOpens": 0,
+      "sleepHeartRate": 60,
+      "steps": 4600,
+      "napMinutes": 25,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-28",
+      "sleepHours": 7.4,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 59,
+      "steps": 4000,
+      "napMinutes": 15,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-29",
+      "sleepHours": 7.7,
+      "wakeUps": 1,
+      "doorOpens": 0,
+      "sleepHeartRate": 61,
+      "steps": 4300,
+      "napMinutes": 20,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-11-30",
+      "sleepHours": 7.3,
+      "wakeUps": 1,
+      "doorOpens": 0,
+      "sleepHeartRate": 62,
+      "steps": 4100,
+      "napMinutes": 25,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-12-01",
+      "sleepHours": 8.3,
+      "wakeUps": 0,
+      "doorOpens": 0,
+      "sleepHeartRate": 60,
+      "steps": 4500,
+      "napMinutes": 15,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-12-02",
+      "sleepHours": 5.8,
+      "wakeUps": 2,
+      "doorOpens": 1,
+      "sleepHeartRate": 66,
+      "steps": 3200,
+      "napMinutes": 55,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-12-03",
+      "sleepHours": 5.9,
+      "wakeUps": 3,
+      "doorOpens": 1,
+      "sleepHeartRate": 68,
+      "steps": 2600,
+      "napMinutes": 70,
+      "missedDoses": 1
+    },
+    {
+      "date": "2026-12-04",
+      "sleepHours": 6.4,
+      "wakeUps": 2,
+      "doorOpens": 0,
+      "sleepHeartRate": 69,
+      "steps": 2400,
+      "napMinutes": 65,
+      "missedDoses": 0
+    },
+    {
+      "date": "2026-12-05",
+      "sleepHours": 6.8,
+      "wakeUps": 2,
+      "doorOpens": 1,
+      "sleepHeartRate": 70,
+      "steps": 2100,
+      "napMinutes": 80,
+      "missedDoses": 1
+    }
   ]
 }

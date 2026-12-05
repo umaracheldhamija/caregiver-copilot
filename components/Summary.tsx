@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { dad, dayLabel } from "@/lib/dad";
 import { update, useAppState, type AppState } from "@/lib/store";
-import { defaultQuestions, flaggable, monthDays, overviewText, sharedObservations, sourcesLine } from "@/lib/visit";
+import { defaultQuestions, flaggedText, monthDays, overviewText, sharedObservations, sourcesLine } from "@/lib/visit";
 
 // One page Dr. Okafor can read in 30 seconds. Every number and sentence comes
 // from the devices; the notes and questions come from the family.
@@ -90,8 +90,8 @@ export default function Summary() {
         <hr />
         <span className="paper-label">Flagged by the family</span>
         {forDoctor.length ? (
-          forDoctor.filter((id) => id in flaggable).map((id) => (
-            <p key={id} className="flagged">{flaggable[id]}</p>
+          forDoctor.map((id) => flaggedText(id, shares)).filter(Boolean).map((text) => (
+            <p key={text} className="flagged">{text}</p>
           ))
         ) : (
           <p className="paper-empty">
@@ -231,7 +231,7 @@ function shareText(s: AppState) {
     overviewText(s.shares),
     "",
     ...sharedObservations(s.shares).map((o) => `• ${o.value} ${o.label} (${o.sub})`),
-    ...(s.forDoctor.length ? ["", "Flagged by the family:", ...s.forDoctor.filter((id) => id in flaggable).map((id) => `• ${flaggable[id]}`)] : []),
+    ...(s.forDoctor.length ? ["", "Flagged by the family:", ...s.forDoctor.map((id) => flaggedText(id, s.shares)).filter(Boolean).map((t) => `• ${t}`)] : []),
     ...(factors.length
       ? ["", "Possible factors to discuss (research preview, not FDA cleared, not a diagnosis):", ...factors.map((f) => `• ${f.title}: ${f.askDoctor}`)]
       : []),

@@ -1,9 +1,10 @@
 """Dad's night data, analysed on Modal.
 
-Two jobs behind one URL:
+Three jobs behind one URL:
   POST /pattern   which recent nights were broken, and when in the night the events cluster
   POST /research  RESEARCH PREVIEW, only with consent: possible contributing factors,
                   a short-term prediction, and what to try or ask. Not FDA cleared. Not a diagnosis.
+  POST /baseline  his normal: learns Dad's own baseline from 23 days and flags drift from it.
 
 Deploy (from the project folder):
     .venv/bin/modal deploy modal/pattern_job.py
@@ -231,6 +232,126 @@ def research(nights: list[dict], days: list[dict], meds: list[dict], notes: list
     return {"model": MODEL, "disclaimer": DISCLAIMER, "factors": factors, "predictions": predictions}
 
 
+# ---------- job 3: his normal (a personal baseline model) ----------
+#
+# 1. Features: each day is 7 numbers (sleep, times up, door, heart rate, steps, naps, doses).
+# 2. Train:    from his first TRAIN_DAYS days, learn his usual value for each feature (the mean)
+#              and how much he normally varies (the standard deviation).
+# 3. Score:    for every day, how many "usual variations" away from his normal is each feature?
+#              That's a z-score. Combine the 7 into one drift score (root mean square).
+# 4. Explain:  when he's been over the line for days in a row, report the features that
+#              moved most, from what to what. It flags change for the doctor; it doesn't diagnose.
+
+BASELINE_MODEL = "his-normal v0.1"
+TRAIN_DAYS = 23
+CAP = 4.0  # one wild number can count for at most 4, so it can't drown out the rest
+FEATURES = [
+    # id, label, unit, which of Dad's choices it needs, the least he can vary, decimals
+    ("sleepHours", "Sleep", "h", "sleep", 0.25, 1),
+    ("wakeUps", "Times up at night", "", "sleep", 0.5, 1),
+    ("doorOpens", "Door opens at night", "", "door", 0.25, 1),
+    ("sleepHeartRate", "Heart rate asleep", "bpm", "sleep", 1.0, 0),
+    ("steps", "Steps", "", "sleep", 150.0, 0),
+    ("napMinutes", "Naps", "min", "sleep", 5.0, 0),
+    ("missedDoses", "Missed doses", "", "meds", 0.25, 1),
+]
+BASELINE_DISCLAIMER = (
+    "Flags change from his own normal, for the doctor to evaluate. Not a diagnosis. Not FDA cleared."
+)
+
+
+def fmt(x: float, decimals: int) -> str:
+    if decimals == 0:
+        return f"{math.floor(x + 0.5):,}"
+    return r1(x)
+
+
+def join_words(words: list[str]) -> str:
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def baseline(history: list[dict], shares: dict, flag_at: float) -> dict:
+    features = [f for f in FEATURES if shares.get(f[3])]
+    train = history[:TRAIN_DAYS]
+
+    # 2. Train: his usual, and how much he usually varies.
+    normal = {}
+    for fid, *_rest in features:
+        xs = [day[fid] for day in train]
+        mu = sum(xs) / len(xs)
+        sd = math.sqrt(sum((x - mu) ** 2 for x in xs) / len(xs))
+        normal[fid] = (mu, max(sd, _rest[3]))
+
+    # 3. Score every day.
+    days = []
+    for i, day in enumerate(history):
+        zs = {}
+        for fid, *_ in features:
+            mu, sd = normal[fid]
+            zs[fid] = (day[fid] - mu) / sd
+        capped = [max(-CAP, min(CAP, z)) for z in zs.values()]
+        score = math.sqrt(sum(z * z for z in capped) / len(capped)) if capped else 0.0
+        days.append({
+            "date": day["date"],
+            "score": math.floor(score * 100 + 0.5) / 100,
+            "flagged": score >= flag_at,
+            "training": i < TRAIN_DAYS,
+            "z": zs,
+        })
+
+    # How many days in a row, up to today, he's been over the line.
+    streak = 0
+    for day in reversed(days):
+        if not day["flagged"] or day["training"]:
+            break
+        streak += 1
+
+    # 4. Explain: the features that moved most over the streak.
+    drivers = []
+    if streak:
+        window = history[-streak:]
+        for fid, label, unit, _share, _floor, dec in features:
+            mu, sd = normal[fid]
+            recent = sum(day[fid] for day in window) / streak
+            z = (recent - mu) / sd
+            drivers.append({
+                "id": fid, "label": label, "unit": unit,
+                "usual": fmt(mu, dec), "recent": fmt(recent, dec),
+                "direction": "up" if z > 0 else "down",
+                "z": math.floor(abs(z) * 10 + 0.5) / 10,
+            })
+        drivers.sort(key=lambda d: d["z"], reverse=True)
+        drivers = [d for d in drivers if d["z"] >= 1][:3] or drivers[:1]  # only what really moved
+
+    today = days[-1] if days else None
+    together = sum(abs(z) >= 2 for z in today["z"].values()) if today else 0
+    if streak:
+        names = join_words([d["label"].lower() for d in drivers]).capitalize()
+        headline = f"Drifting from his normal for {streak} days" if streak > 1 else "Off his normal today"
+        moved = f"{names} are shifting together." if len(drivers) > 1 else f"{names} is well outside his usual."
+        detail = f"{moved} Worth raising with the doctor."
+    else:
+        headline = "Within his normal"
+        detail = "Nothing has drifted far from his usual for long."
+
+    for day in days:
+        del day["z"]
+    first, last = history[0]["date"], history[min(TRAIN_DAYS, len(history)) - 1]["date"]
+    return {
+        "model": BASELINE_MODEL,
+        "trainedOn": f"{short_date(first)} – {short_date(last)} ({TRAIN_DAYS} days)",
+        "flagAt": flag_at,
+        "features": len(features),
+        "days": days,
+        "streak": streak,
+        "together": together,
+        "drivers": drivers,
+        "headline": headline,
+        "detail": detail,
+        "disclaimer": BASELINE_DISCLAIMER,
+    }
+
+
 # ---------- the web app Modal serves ----------
 
 @app.function(image=image, min_containers=1)  # keep one warm so the demo never waits on a cold start
@@ -251,6 +372,10 @@ def web():
             raise HTTPException(status_code=403, detail="The research model only runs with recorded consent.")
         return research(payload.get("nights", []), payload.get("days", []), payload.get("meds", []), payload.get("notes", []))
 
+    @api.post("/baseline")
+    def run_baseline(payload: dict) -> dict:
+        return baseline(payload.get("history", []), payload.get("shares", {}), float(payload.get("flagAt", 2.0)))
+
     return api
 
 
@@ -262,3 +387,4 @@ def main():
     d = json.loads(pathlib.Path("data/dad.json").read_text())
     print(json.dumps(analyse(d["nights"]), indent=2))
     print(json.dumps(research(d["nights"], d["days"], d["meds"], d["notes"]), indent=2, ensure_ascii=False))
+    print(json.dumps(baseline(d["history"], {"door": True, "sleep": True, "meds": True}, 2.0), indent=2, ensure_ascii=False))

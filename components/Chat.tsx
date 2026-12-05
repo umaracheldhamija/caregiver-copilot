@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { baseline, FLAG_AT, type HistoryDay } from "@/lib/baseline";
 import { dad, dayLabel } from "@/lib/dad";
 import { update, useAppState } from "@/lib/store";
+import { answer, wantsAnswer } from "@/lib/chatAnswer";
 
 // The family thread: everyone's updates in one place, plus posts from the app itself:
 // Dad's check-ins, what the AI noticed, and appointment reminders.
@@ -15,6 +16,7 @@ export default function Chat() {
   const { view, notes, quiz, checkedInAt, shares, chat } = state;
   const me = view === "patient" ? "Robert" : "Maria";
   const [draft, setDraft] = useState("");
+  const [thinking, setThinking] = useState(false);
   const end = useRef<HTMLDivElement>(null);
 
   const today = dad.today;
@@ -54,7 +56,7 @@ export default function Chat() {
       key: "a5", day: today, by: "Copilot", app: true, time: "9:00 AM",
       text: `Reminder: ${dad.visit.doctor}, ${dayLabel(dad.visit.date).weekday} ${dayLabel(dad.visit.date).long.split(", ")[1]} at 10:30 AM, ${dad.visit.place}. The brief is ready to share.`,
     },
-    ...chat.map((m) => ({ key: m.id, day: today, by: m.by, text: m.text, time: m.at })),
+    ...chat.map((m) => ({ key: m.id, day: today, by: m.by, text: m.text, time: m.at, app: m.by === "Copilot" })),
   ];
 
   msgs.sort((a, b) => a.day.localeCompare(b.day)); // by day; the order within a day is kept
@@ -62,7 +64,7 @@ export default function Chat() {
   useEffect(() => {
     const scroller = end.current?.closest(".scroll");
     if (scroller) scroller.scrollTop = scroller.scrollHeight; // newest at the bottom, like any chat
-  }, [msgs.length]);
+  }, [msgs.length, thinking]);
 
   function send() {
     const text = draft.trim();
@@ -70,6 +72,23 @@ export default function Chat() {
     const at = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     update((s) => ({ ...s, chat: [...s.chat, { id: crypto.randomUUID(), by: me, text, at }] }));
     setDraft("");
+    if (!wantsAnswer(text)) return;
+    const v = dayLabel(dad.visit.date);
+    const reply = answer(text, {
+      drift,
+      history: dad.history as HistoryDay[],
+      out: [out, back],
+      visit: { ...dad.visit, when: `${v.weekday} ${v.long.split(", ")[1]} at 10:30 AM` },
+      meds: dad.meds.filter((m) => !m.name.startsWith("Morning")).map((m) => m.name).concat("hydrochlorothiazide 25 mg"),
+      dadCheckIns: notes.filter((n) => n.by === "Robert" && n.date === today).map((n) => n.text),
+      quiz: quiz?.date === today ? quiz : null,
+    });
+    setThinking(true);
+    setTimeout(() => {
+      const t = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      update((s) => ({ ...s, chat: [...s.chat, { id: crypto.randomUUID(), by: "Copilot", text: reply, at: t }] }));
+      setThinking(false);
+    }, 700);
   }
 
   let lastDay = "";
@@ -90,7 +109,7 @@ export default function Chat() {
               {showDay && <p className="chat-day">{m.day === today ? "Today" : dayLabel(m.day).long.split(", ").slice(0, 2).join(", ")}</p>}
               {m.app ? (
                 <div className="chat-app">
-                  <span className="chat-app-by">Copilot{m.time ? ` · ${m.time}` : ""}</span>
+                  <span className="chat-app-by">Mandos{m.time ? ` · ${m.time}` : ""}</span>
                   <p>{m.text}</p>
                 </div>
               ) : (
@@ -105,6 +124,7 @@ export default function Chat() {
             </div>
           );
         })}
+        {thinking && <p className="chat-thinking">Mandos is reading Dad&apos;s data…</p>}
         <div ref={end} />
       </div>
 
@@ -115,7 +135,7 @@ export default function Chat() {
           send();
         }}
       >
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Message the family" aria-label="Message the family" />
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Message the family, or ask Mandos?" aria-label="Message the family" />
         <button className="btn primary-v" disabled={!draft.trim()}>Send</button>
       </form>
     </div>

@@ -18,7 +18,7 @@ export const SHARE_OPTIONS: { key: keyof Shares; name: string; sub: string }[] =
 export const NEVER = ["Cameras or microphones in his home", "A minute-by-minute activity feed", "Selling his data, ever"];
 
 type Step = "role" | "person" | "circle" | "devices" | "allDevices" | "ehr" | "ehrExamples" | "dad" | "consent" | "data";
-const CAREGIVER_STEPS: Step[] = ["person", "circle", "devices", "ehr", "dad", "data"];
+const CAREGIVER_STEPS: Step[] = ["devices", "circle", "dad", "data"];
 
 const noop = () => () => {};
 
@@ -47,9 +47,9 @@ export default function Onboarding() {
       {step === "role" && (
         <section className="onboard-body" key="role">
           <p className="eyebrow">Caregiver Copilot</p>
-          <h1 className="display">Notice memory changes early. Get to the right doctor sooner.</h1>
+          <h1 className="display">All of {dad.person.callName}&apos;s care data in one place, read by an AI that learns his normal.</h1>
           <p className="onboard-note">Who&apos;s setting this up?</p>
-          <button className="role-card" onClick={() => { setPath("caregiver"); setStep("person"); }}>
+          <button className="role-card" onClick={() => { setPath("caregiver"); setStep("devices"); }}>
             <strong>I&apos;m caring for someone</strong>
             <span>A parent, partner or friend whose memory is changing</span>
           </button>
@@ -78,9 +78,9 @@ export default function Onboarding() {
         </section>
       )}
 
-      {step === "circle" && <CircleStep onNext={() => setStep("devices")} />}
+      {step === "circle" && <CircleStep onNext={() => setStep("dad")} />}
 
-      {step === "devices" && <DevicesStep onAll={() => setStep("allDevices")} onNext={() => setStep("ehr")} />}
+      {step === "devices" && <DevicesStep onAll={() => setStep("allDevices")} onNext={() => setStep("circle")} />}
       {step === "allDevices" && <AllDevices onBack={() => setStep("devices")} />}
 
       {step === "ehr" && <EhrStep onExamples={() => setStep("ehrExamples")} onNext={() => setStep("dad")} />}
@@ -107,7 +107,7 @@ export default function Onboarding() {
 
       {step === "dad" && (
         <section className="onboard-body" key="dad">
-          <p className="eyebrow">Step 5 of 6 · {dad.person.callName} decides</p>
+          <p className="eyebrow">Step 3 of 4 · {dad.person.callName} says yes</p>
           <h1 className="display">Ask {dad.person.callName} what he&apos;ll share</h1>
           <p className="onboard-note">
             Nothing about {dad.person.callName} is shared until he says yes himself. Do it together now, or send him the
@@ -160,7 +160,7 @@ function CircleStep({ onNext }: { onNext: () => void }) {
 
   return (
     <section className="onboard-body" key="circle">
-      <p className="eyebrow">Step 2 of 6</p>
+      <p className="eyebrow">Step 2 of 4</p>
       <h1 className="display">Who else helps?</h1>
       <ul className="onboard-circle">
         {circle.map((p, i) => (
@@ -223,21 +223,32 @@ export function DeviceRow({ id, name, what, demo }: { id: string; name: string; 
 }
 
 function DevicesStep({ onAll, onNext }: { onAll: () => void; onNext: () => void }) {
-  const { devices } = useAppState();
+  const { devices, ehr } = useAppState();
+  const byId = (ids: string[]) => DEMO_DEVICES.filter((d) => ids.includes(d.id));
+  const total = DEVICE_GROUPS.reduce((n, g) => n + g.devices.length, 0) + HOSPITALS.length;
+  const connected = devices.length + (ehr ? 1 : 0);
+  const connectAll = () =>
+    update((s) => ({ ...s, devices: DEMO_DEVICES.map((d) => d.id), ehr: s.ehr ?? HOSPITALS[0].id }));
   return (
     <section className="onboard-body" key="devices">
-      <p className="eyebrow">Step 3 of 6</p>
-      <h1 className="display">Connect what he already has</h1>
-      <p className="onboard-note">No new hardware. Each device keeps its own alerts working, too.</p>
-      <ul className="share-list">
-        {DEMO_DEVICES.map((d) => (
-          <DeviceRow key={d.id} {...d} />
-        ))}
-      </ul>
-      <button className="paper-link" onClick={onAll}>
-        See all assistive tech ({DEVICE_GROUPS.reduce((n, g) => n + g.devices.length, 0)}) ›
+      <p className="eyebrow">Step 1 of 4</p>
+      <h1 className="display">Connect every source of his data</h1>
+      <p className="onboard-note">The more it sees, the better the AI learns {dad.person.callName}&apos;s normal.</p>
+      <button className="btn quiet connect-all" onClick={connectAll} disabled={connected === DEMO_DEVICES.length + 1}>
+        {connected === DEMO_DEVICES.length + 1 ? "✓ Everything available is connected" : "Connect everything available"}
       </button>
-      <Next onClick={onNext} label={devices.length ? `Continue · ${devices.length} connected` : "Skip for now"} />
+      <span className="paper-label">Wearables and phone</span>
+      <ul className="share-list">
+        {byId(["apple-health"]).map((d) => <DeviceRow key={d.id} {...d} />)}
+      </ul>
+      <span className="paper-label">Home sensors</span>
+      <ul className="share-list">
+        {byId(["withings-sleep", "aqara-door"]).map((d) => <DeviceRow key={d.id} {...d} />)}
+      </ul>
+      <span className="paper-label">Health records</span>
+      <EhrControls />
+      <button className="paper-link" onClick={onAll}>See all {total} sources ›</button>
+      <Next onClick={onNext} label={connected ? `Continue · ${connected} connected` : "Skip for now"} />
     </section>
   );
 }
@@ -265,7 +276,8 @@ function AllDevices({ onBack }: { onBack: () => void }) {
 /* ---------- Health records: opt-in, then pick the hospital ---------- */
 export function EhrControls() {
   const { ehr } = useAppState();
-  const [on, setOn] = useState(ehr !== null);
+  const [open, setOn] = useState(ehr !== null);
+  const on = open || ehr !== null;
   return (
     <>
       <ul className="share-list">
@@ -395,7 +407,7 @@ export function DataOptIns() {
 function DataStep({ onDone }: { onDone: () => void }) {
   return (
     <section className="onboard-body" key="data">
-      <p className="eyebrow">Step 6 of 6 · Optional</p>
+      <p className="eyebrow">Step 4 of 4 · Optional</p>
       <h1 className="display">Research and data</h1>
       <p className="onboard-note">Both are off. Each is separate, anonymized, and can be withdrawn any time.</p>
       <DataOptIns />

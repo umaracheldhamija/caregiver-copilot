@@ -169,6 +169,7 @@ function CaregiverToday() {
           <span className="chevron" aria-hidden />
         </Link>
       )}
+      <Link className="ready-link" href="/readiness">Dad&apos;s readiness for Dr. Okafor <span>70% →</span></Link>
 
       <section className="status-strip" aria-label="Right now">
         {dad.status.map((s) => {

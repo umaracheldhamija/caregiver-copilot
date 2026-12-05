@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { baseline, FLAG_AT, type HistoryDay } from "@/lib/baseline";
 import { dad, dayLabel } from "@/lib/dad";
@@ -91,6 +92,7 @@ export default function Summary() {
 
         <p className="paper-note">Flags change from his own normal for you to evaluate. Not a diagnosis.</p>
       </article>
+      <Link className="ready-link" href="/readiness">Readiness, labs and drug considerations <span>70% →</span></Link>
 
       <div className="summary-actions">
         <button className="btn primary-v share" onClick={share}>

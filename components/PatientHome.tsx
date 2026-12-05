@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import NoteSheet from "@/components/NoteSheet";
 import { dad, dayLabel } from "@/lib/dad";
@@ -92,6 +93,8 @@ export default function PatientHome() {
           </p>
         )}
       </section>
+
+      <Link className="ready-link" href="/readiness">Your health picture <span>70% →</span></Link>
 
       {sheet && (
         <NoteSheet

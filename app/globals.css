@@ -782,3 +782,25 @@ button:disabled, .upload-button.disabled { opacity: 0.5; cursor: not-allowed; }
 .drift-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .drift-title { font-size: 15px; font-weight: 600; color: var(--ink); }
 .drift-sub { font-size: 12.5px; color: var(--ink-3); }
+
+/* Switch user: Maria or Dad, on every screen */
+.user-switch {
+  position: sticky; top: 8px; z-index: 30; align-self: center;
+  display: flex; gap: 2px; padding: 3px; margin: 6px auto 4px; width: max-content;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.92); border: 1px solid #fff;
+  box-shadow: 0 4px 16px rgba(35, 26, 51, 0.08);
+}
+.user-switch button {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px 4px 4px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-3);
+}
+.user-switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.user-switch button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.user-switch .avatar { width: 22px; height: 22px; margin: 0; border: 0; font-size: 10px; }
+.user-switch .avatar.dad { background: var(--coral); color: #fff; }
+.add-note { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.rec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); flex: 0 0 9px; }
+.night-facts { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.facts-toggle { all: unset; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--violet); white-space: nowrap; }
+.facts-toggle:focus-visible { outline: 2px solid var(--violet); border-radius: 4px; }
+.actions .add-note { flex: 1; }

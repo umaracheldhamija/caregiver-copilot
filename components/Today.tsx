@@ -105,7 +105,12 @@ function CaregiverToday() {
         />
 
         <h2 className="night-headline display">{dad.lastNight.headline}</h2>
-        <p className="night-facts">{facts}</p>
+        <p className="night-facts">
+          <span>{facts}</span>
+          <button className="facts-toggle" aria-expanded={showDetails} onClick={() => setShowDetails((v) => !v)}>
+            {showDetails ? "Less" : "Details"}
+          </button>
+        </p>
 
         {showDetails && (
           <ol className="night-timeline">
@@ -134,11 +139,8 @@ function CaregiverToday() {
               I&apos;ve checked in
             </button>
           )}
-          <button className="btn quiet" aria-expanded={showDetails} onClick={() => setShowDetails((v) => !v)}>
-            {showDetails ? "Less" : "Details"}
-          </button>
-          <button className="btn quiet" onClick={() => setNoteOpen(true)}>
-            Note
+          <button className="btn quiet add-note" onClick={() => setNoteOpen(true)}>
+            <span className="rec-dot" aria-hidden /> Add a note
           </button>
         </div>
 

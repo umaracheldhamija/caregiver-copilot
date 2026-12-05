@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import Aurora from "@/components/Aurora";
 import Onboarding from "@/components/Onboarding";
 import TabBar from "@/components/TabBar";
+import UserSwitch from "@/components/UserSwitch";
 import "./globals.css";
 
 // Two fonts, two jobs: Bricolage for headlines, times and counts; DM Sans for sentences.
@@ -12,7 +13,7 @@ const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 
 export const metadata: Metadata = {
   title: "Caregiver Copilot",
-  description: "Notice memory changes early. Get to the right doctor sooner.",
+  description: "All of Dad’s care data in one place, read by an AI that learns his normal.",
 };
 
 export const viewport: Viewport = {
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span>9:41</span>
               <span className="battery" />
             </div>
+            <UserSwitch />
             {children}
           </div>
           <TabBar />

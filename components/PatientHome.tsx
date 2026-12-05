@@ -66,9 +66,6 @@ export default function PatientHome() {
         </section>
       )}
 
-      <button className="paper-link quiet patient-switch" onClick={() => update((s) => ({ ...s, view: "caregiver" }))}>
-        Switch to Maria&apos;s view (demo)
-      </button>
 
       {sheet && (
         <NoteSheet

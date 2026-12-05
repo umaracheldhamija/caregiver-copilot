@@ -123,6 +123,12 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+// One stable object, so the page the server sends already shows Dad's family set up.
+let server: AppState | null = null;
+function serverSnapshot(): AppState {
+  return (server ??= demoState());
+}
+
 export function useAppState(): AppState {
   return useSyncExternalStore(
     subscribe,
@@ -130,7 +136,7 @@ export function useAppState(): AppState {
       load();
       return state;
     },
-    () => EMPTY, // on the server there is no saved state yet
+    serverSnapshot, // on the server there is no saved state yet: render the set-up demo
   );
 }
 

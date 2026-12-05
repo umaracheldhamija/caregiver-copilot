@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import Aurora from "@/components/Aurora";
 import Onboarding from "@/components/Onboarding";
+import Splash from "@/components/Splash";
 import TabBar from "@/components/TabBar";
 import UserSwitch from "@/components/UserSwitch";
 import "./globals.css";
@@ -12,7 +13,7 @@ const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-br
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 
 export const metadata: Metadata = {
-  title: "Caregiver Copilot",
+  title: "Mandos",
   description: "All of Dad’s care data in one place, read by an AI that learns his normal.",
 };
 
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
           <TabBar />
           <Onboarding />
+          <Splash />
         </div>
       </body>
     </html>

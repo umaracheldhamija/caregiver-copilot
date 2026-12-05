@@ -46,7 +46,7 @@ export default function Onboarding() {
           <p className="brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-mark.svg" alt="" width={36} height={36} />
-            <span>Caregiver Copilot</span>
+            <span>Mandos</span>
           </p>
           <h1 className="display">All of {dad.person.callName}&apos;s care data in one place, read by an AI that learns his normal.</h1>
           <p className="onboard-note">Who&apos;s setting this up?</p>

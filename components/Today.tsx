@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { baseline, FLAG_AT, type HistoryDay } from "@/lib/baseline";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import NightDial from "@/components/NightDial";
@@ -18,6 +20,8 @@ function CaregiverToday() {
   const { checkedInAt, shares, circle, devices } = useAppState();
   const router = useRouter();
   const openPrivacy = () => router.push("/settings");
+  // "His normal": the same model as Patterns, run in the app so Today shows it instantly.
+  const drift = baseline(dad.history as HistoryDay[], shares, FLAG_AT);
   const [showDetails, setShowDetails] = useState(false);
   const [showRoutine, setShowRoutine] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -151,6 +155,17 @@ function CaregiverToday() {
               : `${othersText} will see this.`}
         </p>
       </article>
+      )}
+
+      {drift.streak > 0 && (
+        <Link className="drift-link" href="/patterns">
+          <span className="drift-dot" aria-hidden />
+          <span className="drift-text">
+            <span className="drift-title">{drift.headline}</span>
+            <span className="drift-sub">{drift.drivers.map((d) => d.label).join(" · ")} · See why</span>
+          </span>
+          <span className="chevron" aria-hidden />
+        </Link>
       )}
 
       <section className="status-strip" aria-label="Right now">

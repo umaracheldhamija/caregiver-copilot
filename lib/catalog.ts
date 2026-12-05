@@ -52,7 +52,7 @@ export const DEVICE_GROUPS: DeviceGroup[] = [
   {
     title: "Memory and routine",
     devices: [
-      { id: "day-clock", name: "Dementia day clock", what: "Shows the day and whether it's morning or night" },
+      { id: "day-clock", name: "Day and date clock", what: "Shows the day and whether it's morning or night" },
       { id: "alexa", name: "Amazon Alexa", what: "Spoken reminders and routines" },
       { id: "nest-hub", name: "Google Nest Hub", what: "Reminders and photo calling" },
       { id: "simple-phone", name: "Simplified photo phone", what: "One-touch calls to family" },

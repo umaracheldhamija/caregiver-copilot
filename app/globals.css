@@ -769,3 +769,16 @@ button:disabled, .upload-button.disabled { opacity: 0.5; cursor: not-allowed; }
 .driver-usual { color: var(--ink-3); }
 .driver-unit { color: var(--ink-3); font-size: 12.5px; }
 .his-foot { display: flex; flex-direction: column; gap: 8px; }
+.summary-reason { margin: 0; font-size: 15px; line-height: 20px; color: var(--ink-2); }
+
+/* Today: the model's drift, one tap from Patterns */
+.drift-link {
+  margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.85); border: 1px solid #fff;
+  color: inherit; text-decoration: none;
+}
+.drift-link:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.drift-dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--coral); }
+.drift-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.drift-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.drift-sub { font-size: 12.5px; color: var(--ink-3); }

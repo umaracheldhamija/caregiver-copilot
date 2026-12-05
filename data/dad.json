@@ -3,9 +3,10 @@
   "person": {
     "callName": "Dad",
     "fullName": "Robert Alvarez",
-    "age": 78,
-    "condition": "Alzheimer’s",
-    "home": "Lives alone, 15 minutes from his children"
+    "age": 58,
+    "condition": "Memory changes, not yet diagnosed",
+    "home": "Lives alone, 15 minutes from his children",
+    "work": "Still working as an accountant"
   },
   "careCircle": [
     {
@@ -33,7 +34,8 @@
   "visit": {
     "doctor": "Dr. Okafor",
     "place": "Lenox Hill Hospital, Neurology",
-    "date": "2026-12-10"
+    "date": "2026-12-10",
+    "reason": "First memory evaluation"
   },
   "devices": [
     {
@@ -403,6 +405,11 @@
   },
   "notes": [
     {
+      "date": "2026-12-04",
+      "by": "Priya",
+      "text": "He got lost driving home from the office. Said he missed his exit twice and didn’t recognize the street."
+    },
+    {
       "date": "2026-12-03",
       "by": "Sam",
       "text": "Called at 10. He hadn’t taken the morning pill and said he was too tired for breakfast."
@@ -474,7 +481,7 @@
       "source": "Apple Health"
     },
     {
-      "name": "Donepezil 10 mg",
+      "name": "Sertraline 50 mg",
       "time": "21:00",
       "source": "Apple Health"
     }

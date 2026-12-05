@@ -165,7 +165,7 @@ def research(nights: list[dict], days: list[dict], meds: list[dict], notes: list
     factors.append({
         "id": "rhythm",
         "title": "His body clock may be shifting",
-        "detail": "Longer naps and less daytime activity can push sleep later and break it up at night. This is common in Alzheimer’s.",
+        "detail": "Longer naps and less daytime activity can push sleep later and break it up at night.",
         "score": round(p, 2), "signal": signal(p),
         "evidence": [
             f"Daytime naps up from {r0(naps_e)} to {r0(naps_r)} minutes a day (Apple Watch)",
@@ -195,7 +195,7 @@ def research(nights: list[dict], days: list[dict], meds: list[dict], notes: list
         factors.append({
             "id": "meds",
             "title": "Evening medicine timing",
-            "detail": "Some Alzheimer’s medicines can disturb sleep when they are taken at night.",
+            "detail": "Some antidepressants can disturb sleep when they are taken at night.",
             "score": round(p, 2), "signal": signal(p),
             "evidence": [
                 f"{evening['name']} logged at {spoken(evening['time'], True)} each evening ({evening['source']})",

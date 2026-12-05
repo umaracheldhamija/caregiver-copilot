@@ -69,7 +69,7 @@ export default function Privacy() {
             <li key={p.name + i}>
               <span className={`avatar ${i === 0 ? "me" : ""}`}>{p.name[0]}</span>
               <span>{i === 0 ? `${p.name} (you)` : p.name}</span>
-              <span className="muted">{p.isProxy ? "Health care proxy" : p.role}</span>
+              <span className="muted">{p.isProxy ? `${p.role} · set this up` : p.role}</span>
             </li>
           ))}
         </ul>

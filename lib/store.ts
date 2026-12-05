@@ -32,7 +32,7 @@ export type AppState = {
   research: ResearchResult | null; // the last research-preview result
 };
 
-const KEY = "caregiver-copilot:v5";
+const KEY = "caregiver-copilot:v6";
 export const MARIA: Caregiver = { name: "Maria", role: "Daughter", contact: "", isProxy: true };
 const EMPTY: AppState = {
   setupAt: null,

@@ -47,11 +47,11 @@ export default function Onboarding() {
       {step === "role" && (
         <section className="onboard-body" key="role">
           <p className="eyebrow">Caregiver Copilot</p>
-          <h1 className="display">One calm view of the night, for families living with dementia.</h1>
+          <h1 className="display">Notice memory changes early. Get to the right doctor sooner.</h1>
           <p className="onboard-note">Who&apos;s setting this up?</p>
           <button className="role-card" onClick={() => { setPath("caregiver"); setStep("person"); }}>
             <strong>I&apos;m caring for someone</strong>
-            <span>A parent, partner or friend living with dementia</span>
+            <span>A parent, partner or friend whose memory is changing</span>
           </button>
           <button className="role-card" onClick={() => { setPath("patient"); setStep("consent"); }}>
             <strong>This is for me</strong>
@@ -168,7 +168,7 @@ function CircleStep({ onNext }: { onNext: () => void }) {
             <span className={`avatar ${i === 0 ? "me" : ""}`}>{p.name[0]}</span>
             <span>{i === 0 ? `${p.name} (you)` : p.name}</span>
             <span className="muted">
-              {p.isProxy ? "Health care proxy" : p.role}
+              {p.isProxy ? `${p.role} · set this up` : p.role}
               {i > 0 && (
                 <button
                   className="q-remove"
@@ -192,7 +192,7 @@ function CircleStep({ onNext }: { onNext: () => void }) {
         </div>
         <button className="btn quiet" onClick={add} disabled={!name.trim()}>+ Add to the circle</button>
       </div>
-      <p className="onboard-note">You&apos;re the health care proxy. Everyone else can read updates and add notes.</p>
+      <p className="onboard-note">You set this up. Everyone else can read updates and add notes. Dad decides what they see.</p>
       <Next onClick={onNext} label={circle.length > 1 ? `Continue with ${circle.length} people` : "Continue"} />
     </section>
   );
@@ -246,7 +246,7 @@ function AllDevices({ onBack }: { onBack: () => void }) {
   return (
     <section className="onboard-body" key="all">
       <button className="paper-link onboard-back-top" onClick={onBack}>‹ Back</button>
-      <h1 className="display">Assistive tech for dementia</h1>
+      <h1 className="display">Assistive tech for memory loss</h1>
       {DEVICE_GROUPS.map((g) => (
         <div key={g.title}>
           <span className="paper-label">{g.title}</span>

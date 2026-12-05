@@ -17,7 +17,7 @@ export default function Research() {
   const [open, setOpen] = useState<string | null>(null); // a factor id
 
   async function run() {
-    const given = getState().consent ?? { by: `${dad.person.callName}, with Maria as health care proxy`, at: new Date().toISOString() };
+    const given = getState().consent ?? { by: `${dad.person.callName} (Robert Alvarez), himself`, at: new Date().toISOString() };
     setRunning(true);
     setError(null);
     try {
@@ -58,7 +58,7 @@ export default function Research() {
         {badge}
         <label className="research-consent">
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          <span>{dad.person.callName} agreed to this, with Maria as his health care proxy. You can withdraw it any time.</span>
+          <span>{dad.person.callName} agreed to this himself. He or you can withdraw it any time.</span>
         </label>
         <button className="btn primary-v research-run" disabled={!agreed || running} onClick={run}>
           {running ? "Running on Modal…" : "Run the research model"}

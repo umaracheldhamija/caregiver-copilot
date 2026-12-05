@@ -12,7 +12,7 @@ const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 
 export const metadata: Metadata = {
   title: "Caregiver Copilot",
-  description: "One calm view of the night for dementia families",
+  description: "Notice memory changes early. Get to the right doctor sooner.",
 };
 
 export const viewport: Viewport = {

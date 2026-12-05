@@ -14,8 +14,8 @@ import type { Shares } from "@/lib/store";
 // How far from his normal a day must drift to be flagged, in "usual variations".
 // His ordinary days score 0.3 to 1.1. His one-off bad night (Nov 24) scores 1.7.
 // The last 4 days score 2.8 to 3.7.
-// TODO(human): choose where to draw the line.
-export const FLAG_AT = 2.0;
+// up to more than 2.0 is a strong signal that something is off, and worth raising with the doctor.
+export const FLAG_AT = 2.5;
 
 export type HistoryDay = {
   date: string;

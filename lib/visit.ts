@@ -99,7 +99,8 @@ export function overviewText(shares: Shares): string {
 }
 
 export const defaultQuestions = [
-  "What should we do differently on nights he tries to go out?",
-  "Could the night-time waking be linked to the timing of his evening medicine?",
-  "How should we handle the morning dose after a bad night?",
+  "Could these changes be early-onset Alzheimer’s, or something else? How do we find out?",
+  "Would an FDA-cleared blood test, like pTau217, or a PET scan help?",
+  "If it is Alzheimer’s, is he early enough for the newer treatments?",
+  "Could his sertraline be affecting his sleep?",
 ];

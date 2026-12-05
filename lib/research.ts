@@ -85,7 +85,7 @@ export function research(nights: Night[], days: Day[], meds: Med[], notes: Note[
   factors.push({
     id: "rhythm",
     title: "His body clock may be shifting",
-    detail: "Longer naps and less daytime activity can push sleep later and break it up at night. This is common in Alzheimer’s.",
+    detail: "Longer naps and less daytime activity can push sleep later and break it up at night.",
     score: round2(p),
     signal: signal(p),
     evidence: [
@@ -118,7 +118,7 @@ export function research(nights: Night[], days: Day[], meds: Med[], notes: Note[
     factors.push({
       id: "meds",
       title: "Evening medicine timing",
-      detail: "Some Alzheimer’s medicines can disturb sleep when they are taken at night.",
+      detail: "Some antidepressants can disturb sleep when they are taken at night.",
       score: round2(p),
       signal: signal(p),
       evidence: [

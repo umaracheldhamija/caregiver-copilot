@@ -53,6 +53,7 @@ export default function Summary() {
           For {dad.visit.doctor} · {visit.weekday}, {short(dad.visit.date)}
         </span>
         <h1 className="display">{dad.person.callName}&apos;s last 30 days</h1>
+        <p className="summary-reason">{dad.visit.reason}: what the family and his devices noticed.</p>
       </header>
 
       <article className="paper">
@@ -142,7 +143,7 @@ export default function Summary() {
 
       <p className="consent">
         <i aria-hidden />
-        {dad.person.callName}&apos;s consent on file. Maria is his health care proxy. Link expires in 7 days.
+        {dad.person.callName} agreed to share this with his doctor. Link expires in 7 days.
       </p>
       <div className="summary-actions">
         <button className="btn primary-v share" onClick={share}>

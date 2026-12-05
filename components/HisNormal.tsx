@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { baseline, FLAG_AT, type BaselineResult, type HistoryDay } from "@/lib/baseline";
 import { dad } from "@/lib/dad";
@@ -96,15 +97,9 @@ export default function HisNormal({ onAdded }: { onAdded: (added: boolean) => vo
               </li>
             ))}
           </ul>
-          <button className={`insight-action ${added ? "is-added" : ""}`} onClick={toggle}>
-            {added ? (
-              <>
-                <span aria-hidden>✓</span> On Dad&apos;s summary <span className="insight-undo">Remove</span>
-              </>
-            ) : (
-              <>Ask {dad.visit.doctor} to evaluate →</>
-            )}
-          </button>
+          <Link className="insight-action" href="/summary">
+            In {dad.visit.doctor}&apos;s brief →
+          </Link>
         </>
       )}
       {r && !r.streak && <p className="his-detail">{r.detail}</p>}

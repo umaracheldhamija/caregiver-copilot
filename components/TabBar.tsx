@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, type CSSProperties } from "react";
 import { resetDemo } from "@/lib/store";
 
-// Three tabs, one question each: what needs me, is this new, what should the doctor know.
+// Four tabs: what needs me, what's changing, the family, what the doctor should know.
 const TABS = [
   { href: "/", label: "Today", icon: "/icons/tab-today.svg" },
   { href: "/patterns", label: "Patterns", icon: "/icons/tab-patterns.svg" },
-  { href: "/summary", label: "Summary", icon: "/icons/tab-summary.svg" },
+  { href: "/chat", label: "Family", icon: "/icons/tab-chat.svg" },
+  { href: "/summary", label: "Brief", icon: "/icons/tab-summary.svg" },
 ];
 
 export default function TabBar() {

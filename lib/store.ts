@@ -31,6 +31,7 @@ export type AppState = {
   consent: Consent | null; // research use of Dad's data
   research: ResearchResult | null; // the last research-preview result
   quiz: { date: string; correct: boolean } | null; // Dad's answer to today's question
+  chat: { id: string; by: string; text: string; at: string }[]; // family messages sent in this demo
 };
 
 const KEY = "caregiver-copilot:v6";
@@ -54,6 +55,7 @@ const EMPTY: AppState = {
   consent: null,
   research: null,
   quiz: null,
+  chat: [],
 };
 
 let state: AppState = EMPTY;

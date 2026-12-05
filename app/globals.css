@@ -121,14 +121,14 @@ body { background: #ece6f1; }
   height: 84px;
   display: flex;
   justify-content: space-between;
-  padding: 10px 24px 0;
+  padding: 10px 12px 0;
   background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
 }
 .tab-bar a {
-  width: 96px;
+  width: 76px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -835,3 +835,23 @@ button:disabled, .upload-button.disabled { opacity: 0.5; cursor: not-allowed; }
 .brief-stats .display { font-size: 22px; line-height: 26px; font-weight: 500; }
 .brief-stats span:last-child { font-size: 11.5px; line-height: 15px; color: var(--ink-2); }
 .connect-all { width: 100%; }
+
+/* Family chat */
+.chat { display: flex; flex-direction: column; min-height: 100%; }
+.chat-people { font-size: 13px; color: var(--ink-3); }
+.chat-list { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 12px; flex: 1; }
+.chat-day { margin: 10px 0 2px; text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.chat-msg { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; }
+.chat-msg .avatar { margin: 0; flex: 0 0 28px; }
+.chat-msg .avatar.dad { background: var(--coral); color: #fff; }
+.chat-msg.is-mine { justify-content: flex-end; }
+.chat-bubble { max-width: 78%; padding: 9px 12px; border-radius: 18px 18px 18px 6px; background: rgba(255, 255, 255, 0.9); border: 1px solid #fff; }
+.chat-msg.is-mine .chat-bubble { border-radius: 18px 18px 6px 18px; background: var(--violet); color: #fff; border-color: var(--violet); }
+.chat-bubble p { margin: 0; font-size: 14.5px; line-height: 20px; }
+.chat-by { display: block; font-size: 11.5px; font-weight: 600; color: var(--violet); margin-bottom: 2px; }
+.chat-app { margin: 6px 8px 0; padding: 10px 12px; border-radius: 14px; background: var(--lavender); }
+.chat-app p { margin: 2px 0 0; font-size: 13.5px; line-height: 19px; color: var(--ink); }
+.chat-app-by { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--violet); }
+.chat-compose { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 0 12px; background: linear-gradient(rgba(247, 243, 246, 0), #f7f3f6 35%); }
+.chat-compose input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 12px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
+.chat-compose .btn { padding: 12px 16px; border-radius: 999px; }

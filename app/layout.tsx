@@ -1,29 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import BottomNav from "@/components/BottomNav";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
+import Aurora from "@/components/Aurora";
+import TabBar from "@/components/TabBar";
 import "./globals.css";
+
+// Two fonts, two jobs: Bricolage for headlines, times and counts; DM Sans for sentences.
+// next/font downloads them at build time and serves them from our own site.
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 
 export const metadata: Metadata = {
   title: "Caregiver Copilot",
-  description: "Voice notes to a neurology visit summary",
+  description: "One calm view of the night for dementia families",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#f7f3f6",
 };
 
-// The phone frame and bottom navigation, shared by all three screens.
+// The phone frame, background light and tab bar, shared by all three screens.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${bricolage.variable} ${dmSans.variable}`}>
       <body>
         <div className="phone">
-          <header className="app-header">
-            <span className="app-name">Caregiver Copilot</span>
-            <span className="patient">Mom · Parkinson&apos;s</span>
-          </header>
-          <main className="screen">{children}</main>
-          <BottomNav />
+          <Aurora />
+          <div className="scroll">
+            <div className="status-bar" aria-hidden>
+              <span>9:41</span>
+              <span className="battery" />
+            </div>
+            {children}
+          </div>
+          <TabBar />
         </div>
       </body>
     </html>

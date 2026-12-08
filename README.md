@@ -22,6 +22,14 @@ Today, his signals are scattered across a watch, a sleep mat, a door sensor, MyC
 
 ---
 
+## Why Mandos
+
+- **In Spanish**, *mando* means "command" or "authority", and in Spain it is also the everyday word for a remote control or game controller. *Mandó* is the past tense of *mandar*: "commanded" or "ordered".
+- **In Tolkien**, in J.R.R. Tolkien's *The Silmarillion*, Mandos is a Quenya name meaning "Castle of Custody" (or prison-fortress). It names both the Halls of the Dead in Valinor and Námo, the Vala who rules them and serves as the Doomsman of the Valar.
+- **For this app:** Mandos keeps safe custody of one person's story, night by night and check-in by check-in, and puts it in the family's hands so they can act on it together.
+
+The app has the same note on its About screen (Settings, then About Mandos). The repo and the demo link keep the original `caregiver-copilot` name so the QR codes in the deck still work.
+
 ## What's in the app
 
 | Screen | What it does |
@@ -67,6 +75,7 @@ Mandos answers questions about sleep, medicines, steps and naps, check-ins, the 
 | [`/?reset`](https://caregiver-copilot-kappa.vercel.app/?reset) | A fresh start: splash, then onboarding |
 | [`/?demo`](https://caregiver-copilot-kappa.vercel.app/?demo) | Skips setup and goes straight to Maria's dashboard with the drift alert |
 | [`/readiness`](https://caregiver-copilot-kappa.vercel.app/readiness) | The Readiness screen |
+| [`/about`](https://caregiver-copilot-kappa.vercel.app/about) | About Mandos: where the name comes from |
 
 On the first onboarding screen, "Use demo setup" does the same as `/?demo`.
 

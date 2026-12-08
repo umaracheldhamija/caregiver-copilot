@@ -593,6 +593,7 @@ button:disabled, .upload-button.disabled { opacity: 0.5; cursor: not-allowed; }
 .shares-lede { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-2); }
 .share-list { list-style: none; margin: 0; padding: 0; }
 .share-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.share-list.is-solo li { border-top: 0; padding: 4px 0; }
 .share-list li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .share-name { font-size: 15px; font-weight: 500; }
 .share-sub { font-size: 12.5px; line-height: 17px; color: var(--ink-2); }

@@ -119,6 +119,18 @@ export default function Privacy() {
         </ul>
       </article>
 
+      <article className="research">
+        <ul className="share-list is-solo">
+          <li>
+            <div>
+              <span className="share-name">About Mandos</span>
+              <span className="share-sub">Where the name comes from.</span>
+            </div>
+            <Link className="paper-link" href="/about">Read</Link>
+          </li>
+        </ul>
+      </article>
+
       <div className="privacy-demo">
         <button
           className="btn quiet"

@@ -6,6 +6,14 @@ Mandos is a proactive brain-care copilot for families worried about early-onset 
 
 Built by Team 23 for the **Health Frontier NYC Hackathon**, Dec 4–5, 2026.
 
+**My role:** I designed and built the whole app myself during the hackathon: the product and UI, the Next.js + TypeScript front end, the personal-baseline model (Python on Modal, with a TypeScript fallback), the ElevenLabs voice pipeline and the family chat.
+
+<p>
+  <img src="public/screens/2-today.png" width="240" alt="Today: last night at a glance with a drift alert" />
+  <img src="public/screens/3-patterns.png" width="240" alt="Patterns: the personal-baseline drift chart" />
+  <img src="public/screens/6-brief.png" width="240" alt="Clinician brief" />
+</p>
+
 **Try it on your phone:** [caregiver-copilot-kappa.vercel.app/?reset](https://caregiver-copilot-kappa.vercel.app/?reset)
 
 > **Sample data, never a diagnosis.** Everything in the demo is sample data for a fictional family. Mandos flags change from a person's own normal for a physician to review. It does not diagnose, recommend treatment, or replace a doctor, and it is not FDA cleared.
@@ -24,11 +32,9 @@ Today, his signals are scattered across a watch, a sleep mat, a door sensor, MyC
 
 ## Why Mandos
 
-- **In Spanish**, *mando* means "command" or "authority", and in Spain it is also the everyday word for a remote control or game controller. *Mandó* is the past tense of *mandar*: "commanded" or "ordered".
-- **In Tolkien**, in J.R.R. Tolkien's *The Silmarillion*, Mandos is a Quenya name meaning "Castle of Custody" (or prison-fortress). It names both the Halls of the Dead in Valinor and Námo, the Vala who rules them and serves as the Doomsman of the Valar.
-- **For this app:** Mandos keeps safe custody of one person's story, night by night and check-in by check-in, and puts it in the family's hands so they can act on it together.
+In Spanish, *mando* means "command", and in Spain it's also the everyday word for a remote control. Mandos puts the controls in the family's hands: one place to see what's changing and act on it together.
 
-The app has the same note on its About screen (Settings, then About Mandos). The repo and the demo link keep the original `caregiver-copilot` name so the QR codes in the deck still work.
+---
 
 ## What's in the app
 

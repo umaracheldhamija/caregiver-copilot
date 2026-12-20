@@ -6,7 +6,7 @@ Mandos is a proactive brain-care copilot for families worried about early-onset 
 
 Built by Team 23 for the **Health Frontier NYC Hackathon**, Dec 4–5, 2026.
 
-**My role:** I designed and built the whole app myself during the hackathon: the product and UI, the Next.js + TypeScript front end, the personal-baseline model (Python on Modal, with a TypeScript fallback), the ElevenLabs voice pipeline and the family chat.
+**My role:** I designed and built the whole app myself with Claude Code during the hackathon: the product and UI, the Next.js + TypeScript front end, the personal-baseline model (Python on Modal, with a TypeScript fallback), the ElevenLabs voice pipeline and the family chat.
 
 <p>
   <img src="public/screens/2-today.png" width="240" alt="Today: last night at a glance with a drift alert" />
